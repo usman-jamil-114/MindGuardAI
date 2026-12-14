@@ -33,6 +33,9 @@ export const auth = betterAuth({
     autoSignIn: false,
   },
 
+  // After the right 6-digit code the person is logged in at once (no second login). Blocked accounts are refused by the session hook below.
+  emailVerification: { autoSignInAfterVerification: true },
+
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,
