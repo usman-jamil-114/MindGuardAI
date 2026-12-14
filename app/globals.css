@@ -1,0 +1,321 @@
+/* File 36 — app/globals.css
+   What it does: the design system: colours, type sizes, radii, shadows and the small animations used on every screen. */
+@import "tailwindcss";
+
+/*
+  MindGuard design system, after the "freud" mental-health design language.
+  Cream paper and white cards; mindful brown for ink and primary actions; serenity green for
+  calm confirmation and progress; empathy orange only where MindGuard itself is present
+  (the diya); zen yellow for gentle warnings; a warm red reserved for help and crisis.
+*/
+:root {
+  color-scheme: light;
+
+  --paper: #f7f4f2;                       /* cream */
+  --surface: #ffffff;                     /* cards, panels, bars, inputs */
+  --surface-solid: #ffffff;
+  --surface-2: #f1ebe8;                   /* quiet fills, hovers, assistant bubbles */
+  --ink: #4f3422;                         /* mindful brown 100 */
+  --ink-soft: #736b66;                    /* optimistic gray 60 */
+  --ink-faint: #8f8a86;                   /* captions (4.5:1 on white is ink-soft; faint is for non-text) */
+  --line: #ebe3df;
+  --line-strong: #dccfc9;
+
+  --brand: #4f3422;                       /* mindful brown */
+  --brand-2: #704a33;                     /* mindful brown 80 */
+  --brand-ink: #ffffff;
+  --brand-hover: #3d2819;
+  --brand-soft: #e8ddd9;                  /* mindful brown 10 */
+  --brand-glow: rgb(79 52 34 / 0.32);
+
+  --green: #9bb167;                       /* serenity green 50 */
+  --green-2: #7d944d;                     /* serenity green 60 */
+  --green-ink: #5c7034;                   /* serenity green for text on white */
+  --green-soft: #f2f5eb;
+
+  --marigold: #fe814b;                    /* empathy orange: MindGuard's presence */
+  --marigold-soft: #ffeee2;
+  --marigold-ink: #b4521f;
+
+  --signal: #c8412f;                      /* help, crisis, destructive */
+  --signal-soft: #fdebe7;
+  --ok: #5c7034;
+  --ok-soft: #f2f5eb;
+  --warn: #8f6405;                        /* zen yellow, darkened for text */
+  --warn-soft: #fff4dc;
+
+  --mist: #e8ddd9;
+  --peach: #ffe3d3;
+  --sage: #e5edd5;
+
+  --ease-calm: cubic-bezier(0.22, 0.7, 0.18, 1);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-green: var(--green);
+  --color-green-2: var(--green-2);
+  --color-green-ink: var(--green-ink);
+  --color-green-soft: var(--green-soft);
+  --color-marigold: var(--marigold);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-marigold-ink: var(--marigold-ink);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-mist: var(--mist);
+  --color-peach: var(--peach);
+  --color-sage: var(--sage);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+
+  /*
+    Type scale. Each role is one utility (text-h1, text-body, ...) carrying size, line height,
+    tracking and, for headings, weight. Headings scale between mobile and desktop on their own.
+  */
+  --text-display: clamp(2.5rem, 2.05rem + 1.8vw, 3rem);          /* 40 → 48: landing hero, chat greeting */
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 700;
+  --text-h1: clamp(1.75rem, 1.6rem + 0.6vw, 2rem);                /* 28 → 32: page titles */
+  --text-h1--line-height: 1.18;
+  --text-h1--letter-spacing: -0.024em;
+  --text-h1--font-weight: 700;
+  --text-h2: clamp(1.375rem, 1.27rem + 0.45vw, 1.625rem);         /* 22 → 26: section titles, stats */
+  --text-h2--line-height: 1.24;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 700;
+  --text-h3: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);            /* 20 → 22: card titles */
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.014em;
+  --text-h3--font-weight: 600;
+  --text-lead: 1.125rem;                                          /* 18: intro copy, small headings */
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.006em;
+  --text-body: 1rem;                                              /* 16: reading text, inputs, buttons */
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.006em;
+  --text-secondary: 0.875rem;                                     /* 14: supporting text, labels, small buttons */
+  --text-secondary--line-height: 1.5;
+  --text-secondary--letter-spacing: -0.003em;
+  --text-caption: 0.75rem;                                        /* 12: timestamps, meta, badges */
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: 0.002em;
+
+  --radius-control: 16px;
+  --radius-panel: 24px;
+
+  --shadow-panel: 0 1px 2px rgb(79 52 34 / 0.04), 0 12px 28px -16px rgb(79 52 34 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(79 52 34 / 0.05), 0 20px 40px -18px rgb(79 52 34 / 0.26);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "cv11", "ss01";                          /* Inter's single-storey a, open digits */
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--marigold);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* Landing page: headlines use the display face. */
+.mg-display-font {
+  font-family: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+/* Sand-garden ripples behind the hero phone. */
+.mg-ripples {
+  background-image: repeating-radial-gradient(circle at 50% 50%, transparent 0 26px, rgb(79 52 34 / 0.13) 26px 28px);
+}
+
+/* Pill button: the arrow circle slides on hover and focus. */
+.mg-pill .mg-pill-dot {
+  transition: transform 0.3s var(--ease-calm);
+}
+.mg-pill:hover .mg-pill-dot,
+.mg-pill:focus-visible .mg-pill-dot {
+  transform: translateX(3px);
+}
+
+::selection {
+  background: var(--marigold-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* One stroke weight for every Lucide icon, whatever its size. */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@layer components {
+  /* Cards sit on cream with a soft, offset shadow. Shadow utilities still win. */
+  .bg-surface {
+    box-shadow: var(--shadow-panel);
+  }
+  header.bg-surface,
+  aside.bg-surface,
+  nav.bg-surface,
+  input.bg-surface,
+  select.bg-surface,
+  textarea.bg-surface {
+    box-shadow: none;
+  }
+  /* Linked cards rise gently on hover. */
+  a.bg-surface {
+    transition:
+      transform 0.4s var(--ease-calm),
+      box-shadow 0.4s var(--ease-calm),
+      border-color 0.3s ease;
+  }
+  a.bg-surface:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* ───────────────────────── Motion ───────────────────────── */
+
+@keyframes mg-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes mg-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes mg-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes mg-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes mg-breathe {
+  0%, 100% { transform: scale(0.82); opacity: 0.75; }
+  50%      { transform: scale(1);    opacity: 1; }
+}
+@keyframes mg-ripple {
+  0%   { transform: scale(0.55); opacity: 0; }
+  20%  { opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@keyframes mg-dot {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40%           { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes mg-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+@keyframes mg-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mg-draw { stroke-dasharray: 1; animation: mg-draw 1.6s var(--ease-calm) both 0.2s; }
+  .mg-rise  { animation: mg-rise 0.6s var(--ease-calm) both; }
+  .mg-fade  { animation: mg-fade 0.5s ease both; }
+  .mg-pop   { animation: mg-pop 0.45s var(--ease-calm) both; }
+  .mg-float { animation: mg-float 7s ease-in-out infinite; }
+  .mg-breathe { animation: mg-breathe 8s ease-in-out infinite; }
+  .mg-ripple > span { animation: mg-ripple 9s linear infinite; }
+  .mg-ripple > span:nth-child(2) { animation-delay: -3s; }
+  .mg-ripple > span:nth-child(3) { animation-delay: -6s; }
+
+  /* Lists settle in one after another. */
+  .mg-stagger > * { animation: mg-rise 0.6s var(--ease-calm) both; }
+  .mg-stagger > *:nth-child(2) { animation-delay: 0.05s; }
+  .mg-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+  .mg-stagger > *:nth-child(4) { animation-delay: 0.15s; }
+  .mg-stagger > *:nth-child(5) { animation-delay: 0.2s; }
+  .mg-stagger > *:nth-child(n + 6) { animation-delay: 0.25s; }
+
+  .mg-delay-1 { animation-delay: 0.1s; }
+  .mg-delay-2 { animation-delay: 0.2s; }
+  .mg-delay-3 { animation-delay: 0.3s; }
+  .mg-delay-4 { animation-delay: 0.45s; }
+
+  @supports (animation-timeline: view()) {
+    .mg-reveal {
+      animation: mg-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+
+  .mg-pulse { animation: mg-pulse 3.6s ease-in-out infinite; }
+  .mg-typing > span { animation: mg-dot 1.4s ease-in-out infinite; }
+  .mg-typing > span:nth-child(2) { animation-delay: 0.16s; }
+  .mg-typing > span:nth-child(3) { animation-delay: 0.32s; }
+}
+
+/* Every clickable thing shows the hand cursor (Tailwind's reset leaves buttons on the arrow). */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"],
+summary,
+select,
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="submit"],
+a[href] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
