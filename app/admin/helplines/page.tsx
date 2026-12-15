@@ -87,7 +87,7 @@ export default async function HelplinesPage() {
               <Input id="title" name="title" placeholder="Campus counseling office" required maxLength={120} />
             </Field>
             <Field label="Phone number" htmlFor="phone">
-              <Input id="phone" name="phone" type="tel" placeholder="1122 or +923001234567" required />
+              <Input id="phone" name="phone" type="tel" placeholder="+923001234567" required />
             </Field>
             <Field label="Short description" htmlFor="body">
               <Input id="body" name="body" placeholder="Open 9 am to 5 pm" maxLength={300} />
