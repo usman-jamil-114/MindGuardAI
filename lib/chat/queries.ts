@@ -52,33 +52,6 @@ export async function helplinesFor(campusId: string | null): Promise<Helpline[]>
   return rows.map((r) => ({ id: r.id, title: r.title, phone: r.phone!, body: r.body }));
 }
 
-/** How many days crisis information stays visible after the last medium or high risk message. */
-export const CRISIS_SUPPORT_DAYS = 7;
-
-/** True while a case is active or a MEDIUM/HIGH message was sent in the last 7 days. */
-export async function crisisSupportActive(studentId: string): Promise<boolean> {
-  const since = new Date(Date.now() - CRISIS_SUPPORT_DAYS * 86_400_000);
-  const [activeCase, recentRisk] = await Promise.all([
-    prisma.case.findFirst({ where: { studentId, status: { in: ["OPEN", "ACKNOWLEDGED"] } }, select: { id: true } }),
-    prisma.message.findFirst({
-      where: { sender: "STUDENT", riskLevel: { in: ["MEDIUM", "HIGH"] }, createdAt: { gte: since }, conversation: { studentId } },
-      select: { id: true },
-    }),
-  ]);
-  return Boolean(activeCase || recentRisk);
-}
-
-/** When the latest MEDIUM or HIGH message was sent (in the last 7 days), as milliseconds, or null. Drives the crisis banner. */
-export async function lastRiskAt(studentId: string): Promise<number | null> {
-  const since = new Date(Date.now() - CRISIS_SUPPORT_DAYS * 86_400_000);
-  const m = await prisma.message.findFirst({
-    where: { sender: "STUDENT", riskLevel: { in: ["MEDIUM", "HIGH"] }, createdAt: { gte: since }, conversation: { studentId } },
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
-  });
-  return m ? m.createdAt.getTime() : null;
-}
-
 /** Name of the cookie the banner's close button sets (it holds the time of the closing). */
 export const bannerDismissCookie = (userId: string) => `mg_cd_${userId}`;
 

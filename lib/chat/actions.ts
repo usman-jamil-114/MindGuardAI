@@ -20,7 +20,7 @@ import { saveRuns, type RunRecord } from "@/lib/ai/runs";
 import { audit } from "@/lib/audit";
 import { decideDeletion, type DeletionMode } from "./deletion";
 import { escalate } from "./escalation";
-import { activeCaseState, crisisSupportActive, hasChatConsent, helplinesFor, type CaseState, type Helpline } from "./queries";
+import { activeCaseState, hasChatConsent, helplinesFor, type CaseState, type Helpline } from "./queries";
 import { saveAssessment, saveAssistantReply, saveStudentMessage } from "./messages";
 
 /** What the chat screen gets back after a send. */
@@ -30,7 +30,7 @@ export type SendResult = {
   conversationId?: string;
   /** Risk of the student's message. */
   risk?: RiskLevel;
-  /** True when the crisis banner must show (MEDIUM/HIGH now, an active case, or a recent risk message). */
+  /** True when the crisis banner must show (this message is MEDIUM or HIGH). */
   banner?: boolean;
   caseState?: CaseState;
   /** The helplines to show next to the banner (empty when the banner is off). */
@@ -101,7 +101,8 @@ export async function sendMessage(input: { conversationId: string | null; text: 
   }
 
   const caseState = await activeCaseState(user.id);
-  const banner = isElevated(risk) || caseState !== "NONE" || (await crisisSupportActive(user.id));
+  // The pop-up shows only when THIS message is MEDIUM or HIGH (not for an open case, an older message or an AI failure).
+  const banner = isElevated(risk);
 
   // 4. The reply knows the risk, the mood, the memory and the helplines. If the AI fails, a safe fallback is used.
   const reply = ctx
@@ -110,8 +111,7 @@ export async function sendMessage(input: { conversationId: string | null; text: 
   const replyId = await saveAssistantReply(saved.conversationId, reply.text);
   await saveRuns(replyId, reply.runs);
 
-  // When the reply could not be written, the support numbers are shown even for a low-risk message.
-  const showHelplines = banner || reply.fallback;
+  const showHelplines = banner;
   after(() => refreshMemory(user.id).catch(() => undefined)); // rebuild trend, remembered items and context card
 
   revalidatePath("/chat", "layout");

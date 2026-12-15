@@ -3,7 +3,7 @@
 
 import { cookies } from "next/headers";
 import { ChatThread } from "@/components/chat/chat-thread";
-import { activeCaseCounselor, activeCaseState, bannerDismissCookie, hasChatConsent, lastRiskAt } from "@/lib/chat/queries";
+import { activeCaseCounselor, activeCaseState, bannerDismissCookie, hasChatConsent } from "@/lib/chat/queries";
 import { requireRole } from "@/lib/auth/session";
 
 export const metadata = { title: "Chat" };
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function NewConversationPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireRole(["STUDENT"]);
   const { q } = await searchParams;
-  const [caseState, counselor, consentOk, riskAt, jar] = await Promise.all([activeCaseState(user.id), activeCaseCounselor(user.id), hasChatConsent(user.id), lastRiskAt(user.id), cookies()]);
+  const [caseState, counselor, consentOk, jar] = await Promise.all([activeCaseState(user.id), activeCaseCounselor(user.id), hasChatConsent(user.id), cookies()]);
   return (
     <ChatThread
       key="new"
@@ -21,7 +21,6 @@ export default async function NewConversationPage({ searchParams }: { searchPara
       title="New conversation"
       initialMessages={[]}
       userId={user.id}
-      initialLastRiskAt={riskAt}
       initialDismissedAt={Number(jar.get(bannerDismissCookie(user.id))?.value) || null}
       initialFlagged={false}
       initialCaseState={caseState}

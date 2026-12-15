@@ -1,8 +1,7 @@
 "use client";
 
 // File 102 — components/chat/crisis-banner.tsx
-// What it does: the red notice at the top of a chat while support is active (a MEDIUM or HIGH message in the last 7
-// days, or an active case). It links to the Help page, shows the case status and the counselor who took the case, and
+// What it does: the red notice at the top of a chat after a MEDIUM or HIGH message was sent. It links to the Help page, shows the case status and the counselor who took the case, and
 // can be closed.
 
 import Link from "next/link";

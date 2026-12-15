@@ -29,8 +29,6 @@ interface Props {
   initialMessages: ChatMessage[];
   /** The student the screen belongs to (names the cookie that remembers a closed banner). */
   userId: string;
-  /** When the latest medium/high risk message was sent (ms), if within the last 7 days. */
-  initialLastRiskAt: number | null;
   /** When the student closed the banner (ms), from the cookie. */
   initialDismissedAt: number | null;
   /** This conversation holds a medium or high risk message (the red dot by its title). */
@@ -55,7 +53,7 @@ export function ChatThread(props: Props) {
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(props.consentOk ? null : t("consentPaused"));
-  const [lastRiskAt, setLastRiskAt] = useState<number | null>(props.initialLastRiskAt);
+  const [lastRiskAt, setLastRiskAt] = useState<number | null>(null);
   const [dismissedAt, setDismissedAt] = useState<number | null>(props.initialDismissedAt);
   const [convoFlagged, setConvoFlagged] = useState(props.initialFlagged);
   const [caseState, setCaseState] = useState<CaseState>(props.initialCaseState);
@@ -65,9 +63,9 @@ export function ChatThread(props: Props) {
     setCaseState(props.initialCaseState);
     setCounselor(props.initialCounselor);
   }, [props.initialCaseState, props.initialCounselor]);
-  // The banner shows while there is a recent medium/high risk message or an active case, until the student closes it.
-  // A new medium/high message after that brings it back.
-  const bannerVisible = (lastRiskAt !== null || caseState !== "NONE") && !(dismissedAt !== null && dismissedAt >= (lastRiskAt ?? 0));
+  // The banner shows only after a medium/high risk message sent here, until the student closes it.
+  // A new medium/high message after that brings it back; normal messages never do.
+  const bannerVisible = lastRiskAt !== null && !(dismissedAt !== null && dismissedAt >= lastRiskAt);
   const closeBanner = useCallback(() => {
     const now = Date.now();
     setDismissedAt(now);
