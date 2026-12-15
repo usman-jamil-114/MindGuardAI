@@ -11,7 +11,7 @@ import type { RiskLevel } from "./risk";
  */
 const HIGH = {
   en: [
-    "kill myself", "killing myself", "end my life", "ending my life", "take my own life", "suicide", "suicidal",
+    "kill myself", "kill my self", "killing myself", "suicid", "sucid", "sucide", "suicde", "end myself", "end my life", "ending my life", "take my own life", "suicide", "suicidal",
     "want to die", "wanna die", "wish i was dead", "wish i were dead", "better off dead", "hang myself",
     "overdose", "cut myself", "cutting myself", "hurt myself", "self harm", "self-harm", "no reason to live",
     "don't want to live", "dont want to live", "do not want to live", "tired of living", "goodbye forever",
