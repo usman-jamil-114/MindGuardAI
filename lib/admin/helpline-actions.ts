@@ -28,7 +28,7 @@ export async function createHelpline(_prev: AdminState, fd: FormData): Promise<A
   const phone = cleanHelplinePhone(String(fd.get("phone") ?? ""));
   const campusId = String(fd.get("campusId") ?? "") || null;
   if (!title) return { ok: false, error: "Write a name for the helpline." };
-  if (!phone) return { ok: false, error: "Enter a valid phone number, for example 1122 or +923001234567." };
+  if (!phone) return { ok: false, error: "Enter a valid phone number, for example +923001234567." };
   if (campusId && !(await prisma.campus.findUnique({ where: { id: campusId }, select: { id: true } }))) return { ok: false, error: "Unknown campus." };
   const last = await prisma.knowledgeRecord.findFirst({ where: { type: "HELPLINE" }, orderBy: { sortOrder: "desc" }, select: { sortOrder: true } });
   const row = await prisma.knowledgeRecord.create({
@@ -48,7 +48,7 @@ export async function updateHelpline(id: string, input: { title: string; phone: 
   const phone = cleanHelplinePhone(String(input?.phone ?? ""));
   const campusId = String(input?.campusId ?? "") || null;
   if (!title) return { ok: false, error: "Write a name for the helpline." };
-  if (!phone) return { ok: false, error: "Enter a valid phone number, for example 1122 or +923001234567." };
+  if (!phone) return { ok: false, error: "Enter a valid phone number, for example  or +923001234567." };
   if (campusId && !(await prisma.campus.findUnique({ where: { id: campusId }, select: { id: true } }))) return { ok: false, error: "Unknown campus." };
   const r = await prisma.knowledgeRecord.updateMany({ where: { id, type: "HELPLINE" }, data: { title, phone, body: body || "Call for support.", campusId } });
   if (!r.count) return { ok: false, error: "This helpline no longer exists." };

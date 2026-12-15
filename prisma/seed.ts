@@ -65,19 +65,11 @@ async function main() {
   //    The university must add its counseling centre numbers before real use.
   const knowledge = [
     {
-      id: "seed-helpline-1122",
-      type: "HELPLINE" as const,
-      title: "Rescue 1122 (Punjab Emergency Service)",
-      body: "Call if you or someone near you is in immediate danger.",
-      phone: "1122",
-      sortOrder: 0,
-    },
-    {
       id: "seed-guidance-now",
       type: "GUIDANCE" as const,
       title: "If you feel unsafe right now",
       body:
-        "Move to a place where other people are around. Call Rescue 1122 or someone you trust. " +
+        "Move to a place where other people are around. Call  someone you trust. " +
         "Put distance between yourself and anything you could use to hurt yourself.",
       phone: null,
       sortOrder: 1,
