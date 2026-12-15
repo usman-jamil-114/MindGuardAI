@@ -179,8 +179,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </li>
               {c.alerts.map((a, i) => (
                 <li key={i} className="text-ink-soft">
-                  Alert to {a.counselor.name} by {a.channel.toLowerCase().replace("_", "-")}:{" "}
-                  <span className={a.status === "FAILED" ? "font-semibold text-signal" : "text-ink"}>{a.status.toLowerCase()}</span>
+                  Alert to {a.counselor.name} in the app: <span className="text-ink">{a.status.toLowerCase()}</span>
                 </li>
               ))}
               {c.acknowledgedAt && (

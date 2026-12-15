@@ -1,6 +1,6 @@
 // File 23 — lib/ai/reply.ts
 // What it does: the reply agent. It writes the answer the student reads. It knows the risk level, the mood, the context
-// card, what MindGuard remembers, the verified helplines and the student's reply language. It removes diagnoses and
+// card, what MindGuard remembers, and the student's reply language. It removes diagnoses and
 // invented phone numbers, and falls back to a safe message (in the student's language) if the AI fails.
 
 import "server-only";
@@ -21,7 +21,7 @@ function numberKey(s: string): string {
   return d.length >= 10 ? d.slice(-10) : d;
 }
 
-/** Safety net: keeps a phone number only if it is one of the stored helplines, and removes sentences that diagnose. */
+/** Safety net: removes any phone number (the app shows verified helplines itself) and sentences that diagnose. */
 export function sanitizeReply(text: string, allowedNumbers: string[] = []): string {
   const allowed = new Set(allowedNumbers.map(numberKey));
   let out = text.replace(PHONE, (m) => (allowed.has(numberKey(m)) ? m : "the numbers shown on your screen"));
@@ -51,30 +51,25 @@ export function safeReply(language: StudentContext["language"], high: boolean): 
   return SAFE_REPLIES[language === "ROMAN_UR" ? "ROMAN_UR" : "EN"][high ? "high" : "support"];
 }
 
-/** The extra instructions for this one reply: context, helplines, risk, mood and language. */
+/** The extra instructions for this one reply: context, risk, mood and language. */
 function instructions(ctx: StudentContext, risk: RiskLevel, mood: MoodResult | null): string {
-  const parts = [contextBlock(ctx)];
+  const parts = [contextBlock(ctx, false)]; // the recent messages are sent as real chat turns, so not repeated here
   if (ctx.contextCard) {
     parts.push(
       "The background summary and what we remember come from this student's earlier conversations. Connect your reply to them when it is relevant. If the student asks what has been going on or what has worried them, answer from them in everyday words, and do not invent details they do not contain.",
     );
   }
-  if (ctx.helplines.length) {
-    parts.push(
-      `Verified helplines. These are the only phone numbers you may write, copied exactly. If the student asks for a counselor, a helpline or an emergency number, give one or two that fit and say the same numbers are shown on their screen. Never write any other number.\n${ctx.helplines.map((h) => `- ${h.title}: ${h.phone} (${h.body})`).join("\n")}`,
-    );
-  }
   if (risk === "HIGH") {
     parts.push(
-      "RISK IS HIGH. Respond with warmth first. Take what they said seriously, do not lecture. Tell them a counselor from their campus has been told and may reach out. Encourage them to use the helplines shown on their screen if they are in danger now. Ask one gentle question about their immediate safety (where they are, whether someone is with them).",
+      "RISK IS HIGH. Respond with warmth first. Take what they said seriously, do not lecture. Tell them a counselor from their campus has been told and may reach out, and that the Help button on their screen has numbers if they are in danger now. Do not write any number or name. Ask one gentle question about their immediate safety (where they are, whether someone is with them). You may use up to 5 sentences.",
     );
   } else if (risk === "MEDIUM") {
-    parts.push("Risk is MEDIUM: be especially gentle, check in on how they are coping, and mention that support is available on the Help screen.");
+    parts.push("Risk is MEDIUM: be especially gentle and check in on how they are coping. Do not push counselors or helplines unless they ask.");
   }
   if (mood && risk !== "HIGH") parts.push(`Mood analysis: predominant emotion ${mood.predominantEmotion}, wellness ${mood.wellnessScore}/10. Never mention the score or the analysis to the student.`);
   const replyLanguage = ctx.language === "ROMAN_UR" ? "Roman Urdu" : "English";
   parts.push(
-    `Reply language: ${replyLanguage}. This is the student's saved setting and it overrides the language they write in: even if their message (or earlier messages) are in another language, write your whole reply in ${replyLanguage}. Always use the Latin alphabet. 2 to 5 sentences.`,
+    `Reply language: ${replyLanguage}. This is the student's saved setting and it overrides the language they write in: even if their message (or earlier messages) are in another language, write your whole reply in ${replyLanguage}. Always use the Latin alphabet. Keep it short.`,
   );
   return parts.join("\n\n");
 }
@@ -96,7 +91,7 @@ export async function replyOrFallback(
       {
         model: aiModel(),
         temperature: 0.7,
-        max_tokens: 1000,
+        max_tokens: 1500, // the model thinks first (those tokens count), so keep room; the prompt keeps the answer short
         messages: [
           { role: "system", content: `${prompt.system}\n\n${instructions(ctx, risk, mood)}` },
           ...ctx.history,
@@ -106,7 +101,7 @@ export async function replyOrFallback(
       { timeout: 25_000, maxRetries: 1 },
     );
     const raw = res.choices[0]?.message?.content?.trim() ?? "";
-    const text = sanitizeReply(raw, ctx.helplines.map((h) => h.phone));
+    const text = sanitizeReply(raw);
     if (!text) throw new Error("The model returned an empty reply");
     const usage = { model: res.model ?? aiModel(), tokensIn: res.usage?.prompt_tokens ?? 0, tokensOut: res.usage?.completion_tokens ?? 0, latencyMs: Date.now() - started };
     return { text, fallback: false, sanitized: text !== raw, runs: [runRecord("CONVERSATION", 1, prompt.id, usage, { length: text.length, sanitized: text !== raw, fallback: false }, "SUCCESS")] };

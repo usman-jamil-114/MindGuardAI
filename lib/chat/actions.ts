@@ -1,6 +1,6 @@
 // File 27 — lib/chat/actions.ts
 // What it does: the server actions of the chat. sendMessage: saves the message, checks risk and mood at the same time,
-// opens a case and alerts counselors on HIGH risk, writes the reply and refreshes the memory. deleteConversation: hides
+// opens a case and alerts the on-call counselors in the app on HIGH risk, writes the reply and refreshes the memory. deleteConversation: hides
 // or erases a conversation. The database steps are in messages.ts (File 25).
 
 "use server";
@@ -86,10 +86,10 @@ export async function sendMessage(input: { conversationId: string | null; text: 
   await saveAssessment({ studentId: user.id, conversationId: saved.conversationId, messageId: saved.messageId, risk, mood });
   await saveRuns(saved.messageId, runs);
 
-  // 3. HIGH risk opens (or reuses) the student's case and alerts the on-call counselors. Emails go out after the response.
+  // 3. HIGH risk opens (or reuses) the student's case and alerts the on-call counselors in the app (no email).
   if (crisis && risk === "HIGH") {
     const warningSigns = [...new Set([...crisis.passes.flatMap((p) => [...(p.output?.directSigns ?? []), ...(p.output?.indirectSigns ?? [])]), ...crisis.keyword.matches])].slice(0, 12);
-    const { deliver } = await escalate({
+    await escalate({
       studentId: user.id,
       triggerMessageId: saved.messageId,
       warningSigns,
@@ -98,7 +98,6 @@ export async function sendMessage(input: { conversationId: string | null; text: 
         keywordMatches: crisis.keyword.matches,
       },
     });
-    after(deliver);
   }
 
   const caseState = await activeCaseState(user.id);

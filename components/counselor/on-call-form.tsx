@@ -28,7 +28,7 @@ export function OnCallForm({ phone, onCall }: { phone: string; onCall: boolean }
         <input type="checkbox" name="onCall" defaultChecked={onCall} className="mt-0.5 h-[18px] w-[18px] accent-[var(--ok)]" />
         <span>
           <span className="block font-semibold text-ink">I am on call</span>
-          <span className="block text-secondary text-ink-soft">High-risk alerts for your campus come to you in the app and by email.</span>
+          <span className="block text-secondary text-ink-soft">High-risk alerts for your campus come to you in the app.</span>
         </span>
       </label>
       <FormError message={state.ok ? null : state.error} />

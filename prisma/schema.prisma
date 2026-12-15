@@ -74,7 +74,6 @@ enum CaseStatus {
 
 enum AlertChannel {
   IN_APP
-  EMAIL
 }
 
 enum AlertStatus {
@@ -120,11 +119,11 @@ model StudentProfile {
 /// Extra details of a counselor: the phone number the alerts and students use, and whether they are on call now.
 model CounselorProfile {
   userId       String    @id
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade, map: "CounselorProfile_counselor_fkey")
   phone        String?
   isOnCall     Boolean   @default(false) // only true when phone is set
   approvedById String?
-  approvedBy   User?     @relation("ApprovedBy", fields: [approvedById], references: [id])
+  approvedBy   User?     @relation("ApprovedBy", fields: [approvedById], references: [id], map: "CounselorProfile_approvedByAdmin_fkey")
   approvedAt   DateTime?
   updatedAt    DateTime  @updatedAt
 
@@ -384,7 +383,7 @@ model MemoryItem {
 model Case {
   id               String     @id @default(cuid())
   studentId        String
-  student          User       @relation("CaseStudent", fields: [studentId], references: [id])
+  student          User       @relation("CaseStudent", fields: [studentId], references: [id], map: "Case_student_fkey")
   campusId         String
   campus           Campus     @relation(fields: [campusId], references: [id])
   status           CaseStatus @default(OPEN)
@@ -396,7 +395,7 @@ model Case {
   openedAt         DateTime   @default(now())
   acknowledgedAt   DateTime?
   acknowledgedById String?
-  acknowledgedBy   User?      @relation("CaseAcknowledgedBy", fields: [acknowledgedById], references: [id])
+  acknowledgedBy   User?      @relation("CaseAcknowledgedBy", fields: [acknowledgedById], references: [id], map: "Case_acknowledgedByCounselor_fkey")
   resolvedAt       DateTime?
   outcomeNote      String?
 
@@ -407,7 +406,7 @@ model Case {
   @@index([campusId, status, openedAt])
 }
 
-/// One alert sent to one counselor about one case, by one channel (in the app or by email).
+/// One alert sent to one counselor about one case. Alerts are in-app only (no email).
 model Alert {
   id          String       @id @default(cuid())
   caseId      String
@@ -416,10 +415,6 @@ model Alert {
   counselor   User         @relation(fields: [counselorId], references: [id])
   channel     AlertChannel
   status      AlertStatus  @default(QUEUED)
-  attempts    Int          @default(0)
-  lastError   String?
-  providerId  String?
-  sentAt      DateTime?
   deliveredAt DateTime?
   createdAt   DateTime     @default(now())
 

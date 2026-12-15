@@ -64,13 +64,13 @@ export async function loadContext(studentId: string, conversationId: string, exc
 }
 
 /** The context as plain text for a prompt. */
-export function contextBlock(ctx: StudentContext): string {
+export function contextBlock(ctx: StudentContext, withHistory = true): string {
   const lines = [
     `Student's first name: ${ctx.name}`,
     `Preferred language: ${ctx.language === "ROMAN_UR" ? "Roman Urdu" : "English"}`,
     `Background summary: ${ctx.contextCard ?? "none yet (new student)"}`,
   ];
   if (ctx.memory.length) lines.push(`What we remember:\n- ${ctx.memory.join("\n- ")}`);
-  if (ctx.history.length) lines.push(`Recent conversation:\n${ctx.history.map((m) => `${m.role === "user" ? "Student" : "MindGuard"}: ${m.content}`).join("\n")}`);
+  if (withHistory && ctx.history.length) lines.push(`Recent conversation:\n${ctx.history.map((m) => `${m.role === "user" ? "Student" : "MindGuard"}: ${m.content}`).join("\n")}`);
   return lines.join("\n");
 }
