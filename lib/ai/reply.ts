@@ -21,10 +21,14 @@ function numberKey(s: string): string {
   return d.length >= 10 ? d.slice(-10) : d;
 }
 
-/** Safety net: removes any phone number (the app shows verified helplines itself) and sentences that diagnose. */
+/** Safety net: removes any phone number (the app shows verified helplines itself), long dashes and sentences that diagnose. */
 export function sanitizeReply(text: string, allowedNumbers: string[] = []): string {
   const allowed = new Set(allowedNumbers.map(numberKey));
-  let out = text.replace(PHONE, (m) => (allowed.has(numberKey(m)) ? m : "the numbers shown on your screen"));
+  // No long dashes in answers: a dash between words becomes a comma; special hyphens become plain ones.
+  let out = text
+    .replace(/\s*[\u2014\u2013]\s*|\s+-\s+/g, ", ")
+    .replace(/[\u2010\u2011\u2012]/g, "-")
+    .replace(PHONE, (m) => (allowed.has(numberKey(m)) ? m : "the numbers shown on your screen"));
   if (DIAGNOSIS.test(out)) {
     out = out
       .split(/(?<=[.!?۔])\s+/)
