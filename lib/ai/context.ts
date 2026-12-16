@@ -1,14 +1,10 @@
-// File 85 — lib/ai/context.ts
-// What it does: collects the background the agents get before they answer: the student's first name and reply language,
-// the context card (short summary), remembered items, the last 10 messages, the crisis and cultural guidance, and the
-// verified helplines of the student's campus. It also formats that background as text for a prompt.
+// Collects the background the agents get before they answer: the student's first name and reply language, the context card (short summary), remembered items, the last 10 messages, the crisis and cultural guidance, and the verified helplines of the student's campus.
 
 import "server-only";
 import { prisma } from "@/lib/db";
 import type { Language } from "@/lib/db/generated/prisma/enums";
 import { decrypt } from "@/lib/chat/crypto";
 
-/** Everything the agents know about the student and the conversation. */
 export interface StudentContext {
   name: string;
   language: Language;
@@ -16,11 +12,9 @@ export interface StudentContext {
   memory: string[];
   history: Array<{ role: "user" | "assistant"; content: string }>;
   knowledge: string;
-  /** Verified helplines of the student's campus and of all campuses. The ONLY phone numbers a reply may contain. */
   helplines: Array<{ title: string; phone: string; body: string }>;
 }
 
-/** decrypt() that returns "" instead of throwing, so one unreadable message cannot stop the chat. */
 function safeDecrypt(v: string): string {
   try {
     return decrypt(v);
@@ -29,7 +23,6 @@ function safeDecrypt(v: string): string {
   }
 }
 
-/** Reads the context for one student message. `excludeMessageId` (the message being assessed) is left out of the history. */
 export async function loadContext(studentId: string, conversationId: string, excludeMessageId: string): Promise<StudentContext> {
   const [user, profile, card, memory, recent, knowledge] = await Promise.all([
     prisma.user.findUnique({ where: { id: studentId }, select: { name: true, campusId: true } }),
@@ -63,7 +56,6 @@ export async function loadContext(studentId: string, conversationId: string, exc
   };
 }
 
-/** The context as plain text for a prompt. */
 export function contextBlock(ctx: StudentContext, withHistory = true): string {
   const lines = [
     `Student's first name: ${ctx.name}`,

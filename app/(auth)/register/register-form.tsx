@@ -1,7 +1,7 @@
+// The 3-step register wizard: account, study details, consents.
+
 "use client";
 
-// File 58 — app/(auth)/register/register-form.tsx
-// What it does: the 3-step register wizard: account, study details, consents.
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "@/lib/messages";
@@ -25,7 +25,6 @@ interface Details {
   rollNo: string;
 }
 
-/** The same rules the server applies to the study details, checked early so the student is told before the last step. */
 function detailsProblem(d: { term: string; year: string; program: string; rollNo: string }): string | null {
   if (d.term !== "FA" && d.term !== "SP") return "Choose your intake term.";
   const year = Number(d.year);
@@ -35,7 +34,6 @@ function detailsProblem(d: { term: string; year: string; program: string; rollNo
   return null;
 }
 
-/** FR01: role → account → (students) review parsed details → consents → create. */
 export function RegisterForm() {
   const t = useTranslations("auth");
   const tc = useTranslations("common");
@@ -55,7 +53,6 @@ export function RegisterForm() {
 
   const steps: Step[] = role === "STUDENT" ? ["account", "details", "consent"] : ["account"];
 
-  /** The message sits at the top, which a phone may have scrolled past. */
   function fail(message: string) {
     setBusy(false);
     setError(message);

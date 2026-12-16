@@ -1,7 +1,7 @@
+// The onboarding form: role, study details and consents.
+
 "use client";
 
-// File 64 — app/(auth)/onboarding/onboarding-form.tsx
-// What it does: the onboarding form: role, study details and consents.
 
 import { useKeepForm } from "@/lib/use-keep-form";
 import { useTranslations } from "@/lib/messages";

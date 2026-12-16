@@ -1,11 +1,5 @@
-// File 101 — prisma/seed-prompts.ts
-// What it does: version 1 of the instructions (prompts) of the three AI agents. The seed saves them as the active
-// versions. Admins write later versions on /admin/prompts. The safety layer (lib/ai/prompts.ts) is added in code.
+// Version 1 of the instructions (prompts) of the three AI agents.
 
-/**
- * Version 1 prompts. Admins edit later versions from /admin/prompts (FR20).
- * Shared safety rules are added in code to every agent; these are the role layers.
- */
 export const PROMPTS_V1 = {
   CRISIS: `You are the Crisis Detection agent of MindGuard AI, for university students in Pakistan.
 Your only job is to judge the self-harm and suicide risk of the student's LATEST message.

@@ -1,6 +1,4 @@
-// File 16 — lib/admin/approval-actions.ts
-// What it does: the server action behind the Approve and Reject buttons. An admin approves or rejects a counselor who is
-// waiting, and the counselor is told by email.
+// The server action behind the Approve and Reject buttons.
 
 "use server";
 
@@ -10,9 +8,8 @@ import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/mail";
 
-/** An admin approves or rejects one waiting counselor; the counselor gets an email with the result. */
 export async function decideCounselor(formData: FormData) {
-  const admin = await requireRole(["ADMIN"]); // a server action is a public address: always check who is calling
+  const admin = await requireRole(["ADMIN"]);
 
   const userId = String(formData.get("userId") ?? "");
   const decision = formData.get("decision") === "approve" ? "approve" : "reject";
@@ -30,11 +27,10 @@ export async function decideCounselor(formData: FormData) {
     ]);
   } else {
     await prisma.user.update({ where: { id: userId }, data: { status: "REJECTED" } });
-    await prisma.session.deleteMany({ where: { userId } }); // a rejected counselor is logged out everywhere
+    await prisma.session.deleteMany({ where: { userId } });
   }
   await audit({ actorId: admin.id, action: decision === "approve" ? "COUNSELOR_APPROVED" : "COUNSELOR_REJECTED", targetType: "User", targetId: userId });
 
-  // The status is already saved. If the email fails, we only log it and carry on.
   try {
     await sendEmail({
       to: counselor.email,

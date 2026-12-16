@@ -1,5 +1,4 @@
-// File 61 — app/(auth)/forgot-password/page.tsx
-// What it does: the forgot-password page (/forgot-password).
+// The forgot-password page (/forgot-password).
 
 import { getTranslations } from "@/lib/messages";
 import { ForgotForm } from "./forgot-form";

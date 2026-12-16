@@ -1,19 +1,13 @@
+// The page frame with a sidebar on large screens and a drawer on small ones.
+
 "use client";
 
-// File 47 — components/shell/responsive-shell.tsx
-// What it does: the page frame with a sidebar on large screens and a drawer on small ones.
 
 import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/*
-  One sidebar for every panel. From the breakpoint up it is a sticky column. Below it, the same
-  element becomes a drawer that slides in from the right, with a close button, a dimmed backdrop
-  that closes it when tapped, and Escape to close. It also closes when the page changes.
-  Full class names are written out so Tailwind can find them.
-*/
 const BP = {
   md: {
     grid: "md:grid md:grid-cols-[256px_1fr] lg:grid-cols-[320px_1fr]",

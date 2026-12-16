@@ -1,11 +1,8 @@
-// File 91 — lib/auth/emergency-contact.ts
-// What it does: reads the student's emergency contact (name, relation, phone), which is saved encrypted as one piece of
-// JSON in the student profile. Used by the Account page and by the counselor's case page.
+// Reads the student's emergency contact (name, relation, phone), which is saved encrypted as one piece of JSON in the student profile.
 
 import "server-only";
 import { safeDecrypt } from "@/lib/chat/queries";
 
-/** One emergency contact. */
 export interface EmergencyContact {
   name: string;
   relation: string;
@@ -14,7 +11,6 @@ export interface EmergencyContact {
 
 export const EMPTY_EMERGENCY_CONTACT: EmergencyContact = { name: "", relation: "", phone: "" };
 
-/** Decrypts the saved contact. Returns an empty contact when none is saved or it cannot be read. */
 export function parseEmergencyContact(stored: string | null | undefined): EmergencyContact {
   if (!stored) return EMPTY_EMERGENCY_CONTACT;
   try {

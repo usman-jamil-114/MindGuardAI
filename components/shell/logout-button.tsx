@@ -1,7 +1,7 @@
+// The log-out button: ends the session and goes to the login page.
+
 "use client";
 
-// File 45 — components/shell/logout-button.tsx
-// What it does: the log-out button: ends the session and goes to the login page.
 
 import { LoaderCircle, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,7 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
       onClick={() =>
         start(async () => {
           await authClient.signOut();
-          router.push("/login"); // FR22-02
+          router.push("/login");
           router.refresh();
         })
       }

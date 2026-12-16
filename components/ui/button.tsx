@@ -1,5 +1,4 @@
-// File 38 — components/ui/button.tsx
-// What it does: the Button component (primary, secondary, ghost; sizes; loading state).
+// The Button component (primary, secondary, ghost; sizes; loading state).
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { LoaderCircle } from "lucide-react";
@@ -42,7 +41,6 @@ export const buttonVariants = cva(
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants> & { loading?: boolean };
 
-/** `loading` shows a spinning circle before the label and blocks clicks, at full strength (not dimmed like a plain disabled button). */
 export function Button({ className, variant, size, block, loading = false, disabled, children, ...props }: ButtonProps) {
   return (
     <button

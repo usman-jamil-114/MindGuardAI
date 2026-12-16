@@ -1,6 +1,4 @@
-// File 52 — app/(auth)/layout.tsx
-// What it does: the frame of every sign-in page: header, the form column and the "what happens to what you write"
-// panel.
+// The frame of every sign-in page: header, the form column and the "what happens to what you write" panel.
 
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
@@ -8,7 +6,6 @@ import { getTranslations } from "@/lib/messages";
 import { LogoMark } from "@/components/brand/logo";
 import { SiteHeader } from "@/components/shell/site-header";
 
-/** Auth pages: the form, and beside it the privacy promise a student needs before signing up. */
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("authPanel");
   return (

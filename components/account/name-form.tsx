@@ -1,14 +1,13 @@
+// The form to change the student's name.
+
 "use client";
 
-// File 109 — components/account/name-form.tsx
-// What it does: the form to change the student's name. The chat greets the student by its first word.
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { saveName } from "@/lib/auth/profile-actions";
 
-/** The student's name. The chat greets them by its first word. */
 export function NameForm({ initial }: { initial: string }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);

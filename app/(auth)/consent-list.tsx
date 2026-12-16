@@ -1,7 +1,7 @@
+// The list of consent check boxes (three required, one optional) shared by register and onboarding.
+
 "use client";
 
-// File 54 — app/(auth)/consent-list.tsx
-// What it does: the list of consent check boxes (three required, one optional) shared by register and onboarding.
 
 import { useTranslations } from "@/lib/messages";
 import { CONSENT_TYPES, CONSENTS, type ConsentType } from "@/lib/auth/consents";

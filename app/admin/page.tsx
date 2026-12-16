@@ -1,6 +1,4 @@
-// File 75 — app/admin/page.tsx
-// What it does: the admin overview: numbers (students, counselors, on call, open cases) and what needs attention (no
-// helplines, nobody on call at a campus, counselors waiting for approval).
+// The admin overview: numbers (students, counselors, on call, open cases) and what needs attention (no helplines, nobody on call at a campus, counselors waiting for approval).
 
 import Link from "next/link";
 import { ChevronRight, LifeBuoy, PhoneOff, UserCheck } from "lucide-react";
@@ -10,7 +8,6 @@ import { PageHeader, Panel } from "@/components/ui/page-header";
 export const metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
 
-/** The admin overview. */
 export default async function AdminOverview() {
   const [students, counselors, pending, openCases, campuses, helplines] = await Promise.all([
     prisma.user.count({ where: { role: "STUDENT", status: "ACTIVE" } }),
@@ -24,7 +21,6 @@ export default async function AdminOverview() {
   ]);
   const onCall = campuses.reduce((n, c) => n + c.users.length, 0);
   const uncovered = campuses.filter((c) => c.users.length === 0);
-  // A campus sees the helplines made for all campuses plus its own. One with none shows students no numbers at all.
   const hasGlobalHelpline = helplines.some((h) => h.campusId === null);
   const noHelplines = hasGlobalHelpline ? [] : campuses.filter((c) => !helplines.some((h) => h.campusId === c.id));
   const noHelplineAnywhere = helplines.length === 0;

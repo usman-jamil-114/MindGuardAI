@@ -1,17 +1,13 @@
+// The red notice at the top of a chat after a MEDIUM or HIGH message was sent.
+
 "use client";
 
-// File 102 — components/chat/crisis-banner.tsx
-// What it does: the red notice at the top of a chat after a MEDIUM or HIGH message was sent. It links to the Help page, shows the case status and the counselor who took the case, and
-// can be closed.
 
 import Link from "next/link";
 import { useTranslations } from "@/lib/messages";
 import { LifeBuoy, Mail, Phone, ShieldCheck, X } from "lucide-react";
 import type { CaseCounselor, CaseState } from "@/lib/chat/queries";
 
-/**
- * The notice shown while support is active: a link to the Help page, the case status, the counselor handling it, and who can see the conversation.
- */
 export function CrisisBanner({
   caseState,
   counselor,

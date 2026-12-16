@@ -1,6 +1,4 @@
-// File 125 — app/admin/prompts/page.tsx
-// What it does: the prompts page (/admin/prompts): the versions of each agent's instructions. One version is active;
-// saving makes a new inactive version; old ones are never changed.
+// The prompts page (/admin/prompts): the versions of each agent's instructions.
 
 import Link from "next/link";
 import { prisma } from "@/lib/db";
@@ -23,7 +21,6 @@ const AGENTS: Array<[AgentName, string, string]> = [
   ["CONVERSATION", "Reply", "Writes the reply the student reads."],
 ];
 
-/** Versioned prompts per agent; one active; older versions read-only. A fixed safety layer is always added in code. */
 export default async function PromptsPage({ searchParams }: { searchParams: Promise<{ agent?: string }> }) {
   await requireRole(["ADMIN"]);
   const sp = await searchParams;
@@ -57,7 +54,6 @@ export default async function PromptsPage({ searchParams }: { searchParams: Prom
         <Panel>
           <h2 className="mb-1 font-bold text-ink">New version</h2>
           <p className="mb-4 text-secondary text-ink-soft">Starts from the active version. Activate it from the list once saved.</p>
-          {/* key: a new form per agent, so the box starts from that agent's active prompt, not the previous tab's text */}
           <ActionForm key={`${agent}-${active?.id ?? "none"}`} action={createPromptVersion} submit="Save as new version">
             <input type="hidden" name="agent" value={agent} />
             <Textarea name="content" rows={14} className="font-mono text-secondary leading-relaxed" defaultValue={active?.content ?? ""} aria-label="Prompt" />

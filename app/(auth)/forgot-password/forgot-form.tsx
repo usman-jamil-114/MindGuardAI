@@ -1,7 +1,7 @@
+// The two-step form: ask for a code, then set a new password.
+
 "use client";
 
-// File 62 — app/(auth)/forgot-password/forgot-form.tsx
-// What it does: the two-step form: ask for a code, then set a new password.
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "@/lib/messages";
@@ -14,7 +14,6 @@ import { authClient } from "@/lib/auth/client";
 import { codeErrorMessage } from "@/lib/auth/code-error";
 import { runSafely } from "@/lib/run-safely";
 
-/** FR03-01: reset by a 6-digit code sent to the registered email. */
 export function ForgotForm() {
   const t = useTranslations("auth");
   const router = useRouter();
@@ -41,7 +40,7 @@ export function ForgotForm() {
     const { error: err } = await authClient.emailOtp.requestPasswordReset({ email: email.trim().toLowerCase() });
     if (err) return fail(codeErrorMessage(err));
     setBusy(false);
-    setSent(true); // Same message whether or not the email exists.
+    setSent(true);
   }
 
   async function reset(e: React.FormEvent) {

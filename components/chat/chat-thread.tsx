@@ -1,7 +1,7 @@
+// The message screen: bubbles, typing dots, input box and the call to sendMessage.
+
 "use client";
 
-// File 73 — components/chat/chat-thread.tsx
-// What it does: the message screen: bubbles, typing dots, input box and the call to sendMessage.
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "@/lib/messages";
@@ -23,26 +23,22 @@ export interface ChatMessage {
 }
 
 interface Props {
-  /** "new" for a blank conversation, otherwise the conversation id. */
   conversationId: string;
   title: string;
   initialMessages: ChatMessage[];
-  /** The student the screen belongs to (names the cookie that remembers a closed banner). */
   userId: string;
-  /** When the student closed the banner (ms), from the cookie. */
   initialDismissedAt: number | null;
-  /** This conversation holds a medium or high risk message (the red dot by its title). */
   initialFlagged: boolean;
   initialCaseState: CaseState;
   initialCounselor: CaseCounselor | null;
-  /** False when a required consent was withdrawn: the chat is paused. */
   consentOk: boolean;
   initialQuery?: string;
-  /** SHOW_DEBUG=1 on the server: show risk and mood labels under the student's messages (testing only). */
   debug?: boolean;
 }
 
 type UiMessage = ChatMessage & { key: string };
+
+let newChatRisk: { id: string; at: number } | null = null;
 
 export function ChatThread(props: Props) {
   const t = useTranslations("chat");
@@ -53,18 +49,18 @@ export function ChatThread(props: Props) {
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(props.consentOk ? null : t("consentPaused"));
-  const [lastRiskAt, setLastRiskAt] = useState<number | null>(null);
+  const [lastRiskAt, setLastRiskAt] = useState<number | null>(() => (newChatRisk?.id === props.conversationId ? newChatRisk.at : null));
+  useEffect(() => {
+    if (newChatRisk?.id === props.conversationId) newChatRisk = null;
+  }, [props.conversationId]);
   const [dismissedAt, setDismissedAt] = useState<number | null>(props.initialDismissedAt);
   const [convoFlagged, setConvoFlagged] = useState(props.initialFlagged);
   const [caseState, setCaseState] = useState<CaseState>(props.initialCaseState);
   const [counselor, setCounselor] = useState<CaseCounselor | null>(props.initialCounselor);
-  // The server refreshes after every message and when a chat opens; follow what it says about the case.
   useEffect(() => {
     setCaseState(props.initialCaseState);
     setCounselor(props.initialCounselor);
   }, [props.initialCaseState, props.initialCounselor]);
-  // The banner shows only after a medium/high risk message sent here, until the student closes it.
-  // A new medium/high message after that brings it back; normal messages never do.
   const bannerVisible = lastRiskAt !== null && !(dismissedAt !== null && dismissedAt >= lastRiskAt);
   const closeBanner = useCallback(() => {
     const now = Date.now();
@@ -72,17 +68,15 @@ export function ChatThread(props: Props) {
     document.cookie = `mg_cd_${props.userId}=${now}; path=/; max-age=${7 * 86400}; samesite=lax`;
   }, [props.userId]);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const stickToBottom = useRef(true); // follow new messages only while the reader is at the bottom
+  const stickToBottom = useRef(true);
   const lastCount = useRef(props.initialMessages.length);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const sentInitial = useRef(false);
 
-  // Put the cursor in the message box as soon as a chat opens (New chat, or opening a past chat).
   useEffect(() => {
     inputRef.current?.focus();
   }, [props.conversationId]);
 
-  // The server sent the saved messages (after a send, the page refreshes): they replace the temporary ones.
   useEffect(() => {
     if (props.initialMessages.length === 0) return;
     setMessages(props.initialMessages.map((m) => ({ ...m, key: m.id })));
@@ -90,8 +84,6 @@ export function ChatThread(props: Props) {
     inputRef.current?.focus();
   }, [props.initialMessages]);
 
-  // Keep the newest message in view. A new message (yours, the "thinking" dots) glides down. If you scroll up to
-  // read, it leaves you alone until you send again.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || !stickToBottom.current) return;
@@ -101,7 +93,6 @@ export function ChatThread(props: Props) {
     return () => cancelAnimationFrame(id);
   }, [messages, sending]);
 
-  // First paint of an existing conversation: start at the bottom.
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -112,44 +103,38 @@ export function ChatThread(props: Props) {
       const value = text.trim();
       if (!value || sending || !props.consentOk) return;
       setError(null);
-      stickToBottom.current = true; // sending always brings you back to the bottom
+      stickToBottom.current = true;
       setSending(true);
       const now = new Date().toISOString();
       const n = ++seq.current;
-      // Your message and the "thinking" dots appear at once, before the server has answered.
       setMessages((all) => [
         ...all,
         { id: "pending-student", key: `local-s-${n}`, sender: "STUDENT", text: value, at: now, risk: null },
         { id: "pending-reply", key: `local-r-${n}`, sender: "ASSISTANT", text: "", at: now, risk: null },
       ]);
+      const undo = (message: string) => {
+        setMessages((all) => all.filter((m) => m.id !== "pending-student" && m.id !== "pending-reply"));
+        setDraft(value);
+        setError(message);
+        setSending(false);
+      };
       try {
         const res = await sendMessage({ conversationId: props.conversationId === "new" ? null : props.conversationId, text: value });
-        if (!res.ok) {
-          setMessages((all) => all.filter((m) => m.id !== "pending-student" && m.id !== "pending-reply"));
-          setDraft(value);
-          setError(res.error ?? t("errorGeneric"));
-          setSending(false);
-          return;
-        }
+        if (!res.ok) return undo(res.error ?? t("errorGeneric"));
         if (res.banner) setLastRiskAt(Date.now());
         if (res.risk === "MEDIUM" || res.risk === "HIGH") setConvoFlagged(true);
         if (res.caseState) setCaseState(res.caseState);
-        // A new chat moves to its own address; an open chat reloads its messages. Either way the saved
-        // messages arrive as props and replace the temporary ones (see the effect above).
-        if (props.conversationId === "new") router.replace(`/chat/${res.conversationId}`);
-        else router.refresh();
-        router.refresh(); // the Recents list lives in the layout: refresh it too
+        if (props.conversationId === "new") {
+          if (res.banner) newChatRisk = { id: res.conversationId!, at: Date.now() };
+          router.replace(`/chat/${res.conversationId}`);
+        } else router.refresh();
       } catch {
-        setMessages((all) => all.filter((m) => m.id !== "pending-student" && m.id !== "pending-reply"));
-        setDraft(value);
-        setError(t("errorGeneric"));
-        setSending(false);
+        undo(t("errorGeneric"));
       }
     },
     [props.conversationId, props.consentOk, router, sending, t],
   );
 
-  // A starter from the chat home ("I can't sleep") is sent as the first message.
   useEffect(() => {
     if (props.initialQuery && !sentInitial.current && props.initialMessages.length === 0) {
       sentInitial.current = true;

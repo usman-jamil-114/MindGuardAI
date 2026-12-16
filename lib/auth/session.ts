@@ -1,5 +1,4 @@
-// File 12 — lib/auth/session.ts
-// What it does: finds out who is logged in (read fresh from the database) and guards pages by role and status.
+// Finds out who is logged in (read fresh from the database) and guards pages by role and status.
 
 import "server-only";
 import { cache } from "react";
@@ -10,7 +9,6 @@ import type { Role } from "@/lib/db/generated/prisma/enums";
 import { BLOCKED_STATUSES, ROLE_HOME } from "./roles";
 import { auth } from "./server";
 
-/** The signed-in user, read fresh from the database. Role and status are never trusted from the cookie. */
 export const getCurrentUser = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
@@ -20,7 +18,6 @@ export const getCurrentUser = cache(async () => {
   });
 });
 
-/** Guards a page: sends the visitor to the right place when they do not belong here, otherwise returns the user. */
 export async function requireRole(roles: readonly Role[]) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

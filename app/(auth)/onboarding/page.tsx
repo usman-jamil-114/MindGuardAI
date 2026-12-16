@@ -1,5 +1,4 @@
-// File 63 — app/(auth)/onboarding/page.tsx
-// What it does: the "Finish setting up" page (/onboarding) for accounts without study details (Google sign-ups).
+// The "Finish setting up" page (/onboarding) for accounts without study details (Google sign-ups).
 
 import { redirect } from "next/navigation";
 import { getTranslations } from "@/lib/messages";
@@ -11,7 +10,6 @@ import { OnboardingForm } from "./onboarding-form";
 
 export const metadata = { title: "Finish setting up" };
 
-/** For Google sign-ups (and any account missing details): role, academic details and consents. */
 export default async function OnboardingPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

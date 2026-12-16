@@ -1,6 +1,4 @@
-// File 106 — app/(student)/account/page.tsx
-// What it does: the student's Account page (/account): email, campus and registration (read only), name, reply language,
-// phone, emergency contact, consents and change password.
+// The student's Account page (/account): email, campus and registration (read only), name, reply language, phone, emergency contact, consents and change password.
 
 import { getTranslations } from "@/lib/messages";
 import { prisma } from "@/lib/db";
@@ -28,7 +26,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-/** The student's account details (read-only) and change password . */
 export default async function AccountPage() {
   const user = await requireRole(["STUDENT"]);
   const t = await getTranslations("account");

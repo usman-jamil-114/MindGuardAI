@@ -1,5 +1,4 @@
-// File 96 — lib/admin/require-admin.ts
-// What it does: the first line of every admin action: the caller must be an ADMIN and hold the permission asked for.
+// The first line of every admin action: the caller must be an ADMIN and hold the permission asked for.
 
 import "server-only";
 import { authorize } from "@/lib/auth/authorize";

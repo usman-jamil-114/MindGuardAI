@@ -1,5 +1,4 @@
-// File 70 — app/(student)/chat/new/page.tsx
-// What it does: a blank conversation (/chat/new). Nothing is stored until the first message is sent.
+// A blank conversation (/chat/new).
 
 import { cookies } from "next/headers";
 import { ChatThread } from "@/components/chat/chat-thread";
@@ -9,7 +8,6 @@ import { requireRole } from "@/lib/auth/session";
 export const metadata = { title: "Chat" };
 export const dynamic = "force-dynamic";
 
-/** A blank conversation. Nothing is stored until the first message is sent; then the thread moves to /chat/<id>. */
 export default async function NewConversationPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireRole(["STUDENT"]);
   const { q } = await searchParams;

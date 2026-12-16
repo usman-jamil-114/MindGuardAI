@@ -1,7 +1,4 @@
-// File 67 — app/(student)/layout.tsx
-// What it does: the student frame: sidebar with New chat, Account, Recents, the Help button and the student's name.
-// Only students can open it. On small screens the same sidebar is a drawer from the right and "Get help now" stays in
-// the top bar.
+// The student frame: sidebar with New chat, Account, Recents, the Help button and the student's name.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -17,7 +14,6 @@ import { UserChip } from "@/components/shell/user-chip";
 import { listConversations } from "@/lib/chat/queries";
 import { requireRole } from "@/lib/auth/session";
 
-/** One sidebar with one scrollbar: New chat, Account, then Recents. The Help button and the user sit at the foot. */
 export default async function StudentLayout({ children }: { children: ReactNode }) {
   const user = await requireRole(["STUDENT"]);
   const [t, tc, tchat, profile, conversations] = await Promise.all([
@@ -37,7 +33,6 @@ export default async function StudentLayout({ children }: { children: ReactNode 
 
   const sidebar = (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* The only scrollbar in the sidebar */}
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
         <nav className="space-y-1" aria-label="Main">
           <Link

@@ -1,6 +1,4 @@
-// File 77 — app/counselor/layout.tsx
-// What it does: the counselor frame (sidebar): Dashboard, Cases (with the number of active cases) and the counselor's
-// own settings. It also shows live case alerts. Only approved counselors can open it.
+// The counselor frame (sidebar): Dashboard, Cases (with the number of active cases) and the counselor's own settings.
 
 import type { ReactNode } from "react";
 import { Inbox, LayoutDashboard, PhoneCall } from "lucide-react";
@@ -10,7 +8,6 @@ import { LiveAlerts } from "@/components/counselor/live-alerts";
 import { StaffShell } from "@/components/shell/staff-shell";
 import { requireRole } from "@/lib/auth/session";
 
-/** The counselor frame. */
 export default async function CounselorLayout({ children }: { children: ReactNode }) {
   const user = await requireRole(["COUNSELOR"]);
   const t = await getTranslations("nav");

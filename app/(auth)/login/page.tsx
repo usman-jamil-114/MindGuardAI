@@ -1,5 +1,4 @@
-// File 55 — app/(auth)/login/page.tsx
-// What it does: the login page (/login): shows notices (verified, password reset, Google errors) and the form.
+// The login page (/login): shows notices (verified, password reset, Google errors) and the form.
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,7 +14,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const t = await getTranslations("auth");
   const sp = await searchParams;
   const error = typeof sp.error === "string" && sp.error ? sp.error : null;
-  // A Google sign-in refused because of the account status goes to the same page as a password login.
   if (error && (BLOCKED_STATUSES as readonly string[]).includes(error)) redirect(`/pending?status=${error}`);
   const notice = sp.verified ? t("verified") : sp.reset ? t("resetDone") : null;
   return (

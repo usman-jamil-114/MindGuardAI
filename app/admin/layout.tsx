@@ -1,6 +1,4 @@
-// File 74 — app/admin/layout.tsx
-// What it does: the admin console frame (sidebar): Overview, People (Approvals, On-call), Content (Helplines, Prompts)
-// and Account. Only admins can open it. No admin screen ever loads conversation text.
+// The admin console frame (sidebar): Overview, People (Approvals, On-call), Content (Helplines, Prompts) and Account.
 
 import type { ReactNode } from "react";
 import { FileCode2, Gauge, KeyRound, LifeBuoy, PhoneCall, UserCheck } from "lucide-react";
@@ -9,7 +7,6 @@ import { prisma } from "@/lib/db";
 import { StaffShell } from "@/components/shell/staff-shell";
 import { requireRole } from "@/lib/auth/session";
 
-/** Admin console. No admin screen ever loads conversation text . */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await requireRole(["ADMIN"]);
   const t = await getTranslations("nav");

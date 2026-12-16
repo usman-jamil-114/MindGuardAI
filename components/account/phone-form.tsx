@@ -1,14 +1,12 @@
+// The form for the student's own phone number (optional).
+
 "use client";
 
-// File 112 — components/account/phone-form.tsx
-// What it does: the form for the student's own phone number (optional). A counselor sees it only while a case is open
-// for the student.
 
 import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
 import { savePhone } from "@/lib/auth/profile-actions";
 
-/** The student's own phone number, optional. Leave it empty and save to remove it. */
 export function PhoneForm({ initial }: { initial: string }) {
   const [value, setValue] = useState(initial);
   const [message, setMessage] = useState<string | null>(null);

@@ -1,5 +1,4 @@
-// File 40 — components/ui/badge.tsx
-// What it does: the small coloured Badge label.
+// The small coloured Badge label.
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";

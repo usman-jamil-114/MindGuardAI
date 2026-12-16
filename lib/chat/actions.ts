@@ -1,7 +1,4 @@
-// File 27 — lib/chat/actions.ts
-// What it does: the server actions of the chat. sendMessage: saves the message, checks risk and mood at the same time,
-// opens a case and alerts the on-call counselors in the app on HIGH risk, writes the reply and refreshes the memory. deleteConversation: hides
-// or erases a conversation. The database steps are in messages.ts (File 25).
+// The server actions of the chat. sendMessage: saves the message, checks risk and mood at the same time, opens a case and alerts the on-call counselors in the app on HIGH risk, writes the reply and refreshes the memory. deleteConversation: hides or erases a conversation.
 
 "use server";
 
@@ -11,131 +8,105 @@ import { prisma } from "@/lib/db";
 import { Prisma } from "@/lib/db/generated/prisma/client";
 import { requireRole } from "@/lib/auth/session";
 import { assessRisk } from "@/lib/ai/crisis";
-import { loadContext, type StudentContext } from "@/lib/ai/context";
+import { loadContext } from "@/lib/ai/context";
+import { keywordRisk } from "@/lib/ai/keywords";
 import { refreshMemory } from "@/lib/ai/memory";
-import { analyseMood, type MoodResult } from "@/lib/ai/mood";
+import { analyseMood } from "@/lib/ai/mood";
 import { replyOrFallback, safeReply } from "@/lib/ai/reply";
-import { isElevated, type RiskLevel } from "@/lib/ai/risk";
+import { isElevated, raiseOnly, type RiskLevel } from "@/lib/ai/risk";
 import { saveRuns, type RunRecord } from "@/lib/ai/runs";
 import { audit } from "@/lib/audit";
 import { decideDeletion, type DeletionMode } from "./deletion";
 import { escalate } from "./escalation";
-import { activeCaseState, hasChatConsent, helplinesFor, type CaseState, type Helpline } from "./queries";
+import { activeCaseState, hasChatConsent, type CaseState } from "./queries";
 import { saveAssessment, saveAssistantReply, saveStudentMessage } from "./messages";
 
-/** What the chat screen gets back after a send. */
 export type SendResult = {
   ok: boolean;
   error?: string;
   conversationId?: string;
-  /** Risk of the student's message. */
   risk?: RiskLevel;
-  /** True when the crisis banner must show (this message is MEDIUM or HIGH). */
   banner?: boolean;
   caseState?: CaseState;
-  /** The helplines to show next to the banner (empty when the banner is off). */
-  helplines?: Helpline[];
 };
 
-/** At most this many messages per student in the window below (a flood guard). */
 const RATE = { count: 30, minutes: 10 };
 
-/** A student sends a message and gets the AI's reply. conversationId = null starts a new conversation. */
-export async function sendMessage(input: { conversationId: string | null; text: string }): Promise<SendResult> {
-  const user = await requireRole(["STUDENT"]); // who is calling? the session says, never the form
+type Crisis = Awaited<ReturnType<typeof assessRisk>>;
 
-  const text = input.text.trim();
-  if (!text) return { ok: false, error: "Write a message first." };
-  if (text.length > 2000) return { ok: false, error: "The message is too long (2000 characters at most)." };
+async function whyNotAllowed(studentId: string, text: string): Promise<string | null> {
+  if (!text) return "Write a message first.";
+  if (text.length > 2000) return "The message is too long (2000 characters at most).";
+  if (!(await hasChatConsent(studentId))) return "Chat is paused until you accept the required consents in Account.";
 
-  // Chat needs the three required consents. Withdrawing one pauses the chat.
-  if (!(await hasChatConsent(user.id))) return { ok: false, error: "Chat is paused until you accept the required consents in Account." };
-
-  // Flood guard: when the limit is reached the campus helplines are shown with the error.
   const since = new Date(Date.now() - RATE.minutes * 60_000);
-  const recent = await prisma.message.count({ where: { sender: "STUDENT", createdAt: { gte: since }, conversation: { studentId: user.id } } });
-  if (recent >= RATE.count) {
-    return {
-      ok: false,
-      error: "You're sending messages very quickly. Take a breath and try again in a few minutes.",
-      banner: true,
-      helplines: await helplinesFor(user.campusId),
-    };
-  }
-
-  // 1. Save the student's message FIRST, so it is never lost if anything below fails.
-  const saved = await saveStudentMessage(user.id, input.conversationId, text);
-  if (!saved) return { ok: false, error: "Conversation not found." };
-
-  // 2. Risk check and mood analysis run AT THE SAME TIME. If the check itself breaks, the message counts as MEDIUM.
-  let ctx: StudentContext | null = null;
-  let risk: RiskLevel = "MEDIUM";
-  let mood: MoodResult | null = null;
-  let runs: RunRecord[] = [];
-  let crisis: Awaited<ReturnType<typeof assessRisk>> | null = null;
-  try {
-    ctx = await loadContext(user.id, saved.conversationId, saved.messageId);
-    const [c, m] = await Promise.all([assessRisk(text, ctx), analyseMood(text, ctx)]);
-    crisis = c;
-    risk = c.risk;
-    mood = m.mood;
-    runs = [...c.runs, ...m.runs];
-  } catch (error) {
-    console.error("[chat] assessment failed, treating the message as MEDIUM:", error);
-  }
-  await saveAssessment({ studentId: user.id, conversationId: saved.conversationId, messageId: saved.messageId, risk, mood });
-  await saveRuns(saved.messageId, runs);
-
-  // 3. HIGH risk opens (or reuses) the student's case and alerts the on-call counselors in the app (no email).
-  if (crisis && risk === "HIGH") {
-    const warningSigns = [...new Set([...crisis.passes.flatMap((p) => [...(p.output?.directSigns ?? []), ...(p.output?.indirectSigns ?? [])]), ...crisis.keyword.matches])].slice(0, 12);
-    await escalate({
-      studentId: user.id,
-      triggerMessageId: saved.messageId,
-      warningSigns,
-      summary: {
-        passes: crisis.passes.map((p) => ({ pass: p.pass, ok: p.ok, level: p.output?.riskLevel ?? "MEDIUM", reason: p.output?.reason ?? p.error ?? "" })),
-        keywordMatches: crisis.keyword.matches,
-      },
-    });
-  }
-
-  const caseState = await activeCaseState(user.id);
-  // The pop-up shows only when THIS message is MEDIUM or HIGH (not for an open case, an older message or an AI failure).
-  const banner = isElevated(risk);
-
-  // 4. The reply knows the risk, the mood, the memory and the helplines. If the AI fails, a safe fallback is used.
-  const reply = ctx
-    ? await replyOrFallback(text, ctx, risk, mood)
-    : { text: safeReply("EN", false), fallback: true, sanitized: false, runs: [] as RunRecord[] };
-  const replyId = await saveAssistantReply(saved.conversationId, reply.text);
-  await saveRuns(replyId, reply.runs);
-
-  const showHelplines = banner;
-  after(() => refreshMemory(user.id).catch(() => undefined)); // rebuild trend, remembered items and context card
-
-  revalidatePath("/chat", "layout");
-  return {
-    ok: true,
-    conversationId: saved.conversationId,
-    risk,
-    banner: showHelplines,
-    caseState,
-    helplines: showHelplines ? await helplinesFor(user.campusId) : [],
-  };
+  const recent = await prisma.message.count({ where: { sender: "STUDENT", createdAt: { gte: since }, conversation: { studentId } } });
+  if (recent >= RATE.count) return "You're sending messages very quickly. Take a breath and try again in a few minutes.";
+  return null;
 }
 
-/**
- * A student deletes one of their conversations. Ordinary conversations are erased for good (with the mood data made
- * from them). Flagged, case-linked or still-processing ones are only hidden (deletedAt), so a counselor of an active
- * case can still read them. Everything runs in one transaction that locks the conversation first.
- */
+async function assess(studentId: string, conversationId: string, messageId: string, text: string) {
+  try {
+    const ctx = await loadContext(studentId, conversationId, messageId);
+    const [crisis, mood] = await Promise.all([assessRisk(text, ctx), analyseMood(text, ctx)]);
+    return { ctx, crisis, risk: crisis.risk, mood: mood.mood, runs: [...crisis.runs, ...mood.runs] };
+  } catch (error) {
+    console.error("[chat] assessment failed, using MEDIUM or the keyword level:", error);
+    const risk = raiseOnly("MEDIUM", keywordRisk(text).level);
+    return { ctx: null, crisis: null, risk, mood: null, runs: [] as RunRecord[] };
+  }
+}
+
+async function alertCounselors(studentId: string, messageId: string, text: string, crisis: Crisis | null) {
+  const passes = crisis?.passes ?? [];
+  const keywords = keywordRisk(text).matches;
+  const signs = passes.flatMap((p) => [...(p.output?.directSigns ?? []), ...(p.output?.indirectSigns ?? [])]);
+
+  await escalate({
+    studentId,
+    triggerMessageId: messageId,
+    warningSigns: [...new Set([...signs, ...keywords])].slice(0, 12),
+    summary: {
+      passes: passes.map((p) => ({ pass: p.pass, ok: p.ok, level: p.output?.riskLevel ?? "MEDIUM", reason: p.output?.reason ?? p.error ?? "" })),
+      keywordMatches: keywords,
+    },
+  });
+}
+
+export async function sendMessage(input: { conversationId: string | null; text: string }): Promise<SendResult> {
+  const user = await requireRole(["STUDENT"]);
+  const text = input.text.trim();
+
+  const problem = await whyNotAllowed(user.id, text);
+  if (problem) return { ok: false, error: problem };
+
+  const saved = await saveStudentMessage(user.id, input.conversationId, text);
+  if (!saved) return { ok: false, error: "Conversation not found." };
+  const { conversationId, messageId } = saved;
+
+  const { ctx, crisis, risk, mood, runs } = await assess(user.id, conversationId, messageId, text);
+  await saveAssessment({ studentId: user.id, conversationId, messageId, risk, mood });
+  await saveRuns(messageId, runs);
+
+  if (risk === "HIGH") await alertCounselors(user.id, messageId, text, crisis);
+
+  const reply = ctx
+    ? await replyOrFallback(text, ctx, risk, mood)
+    : { text: safeReply("EN", risk === "HIGH"), runs: [] as RunRecord[] };
+  const replyId = await saveAssistantReply(conversationId, reply.text);
+  await saveRuns(replyId, reply.runs);
+
+  after(() => refreshMemory(user.id).catch(() => undefined));
+  revalidatePath("/chat", "layout");
+
+  return { ok: true, conversationId, risk, banner: isElevated(risk), caseState: await activeCaseState(user.id) };
+}
+
 export async function deleteConversation(id: string): Promise<{ ok: boolean; mode?: DeletionMode; error?: string }> {
   const user = await requireRole(["STUDENT"]);
   let mode: DeletionMode | null = null;
   try {
     mode = await prisma.$transaction(async (tx) => {
-      // Lock the (owned, not yet deleted) conversation and its messages; anything that writes to them waits.
       const locked = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM "Conversation" WHERE id = ${id} AND "studentId" = ${user.id} AND "deletedAt" IS NULL FOR UPDATE`;
       if (locked.length === 0) return null;
       await tx.$queryRaw`SELECT id FROM "Message" WHERE "conversationId" = ${id} FOR UPDATE`;
@@ -165,11 +136,9 @@ export async function deleteConversation(id: string): Promise<{ ok: boolean; mod
         return "soft";
       }
 
-      // Hard delete, step by step instead of relying on cascades.
       const ids = messages.map((m) => m.id);
-      // Agent runs carry token numbers used for usage reports: keep the numbers, drop the message link and its output.
       await tx.agentRun.updateMany({ where: { messageId: { in: ids } }, data: { messageId: null, output: Prisma.DbNull } });
-      await tx.moodRecord.deleteMany({ where: { messageId: { in: ids } } }); // mood readings come from the message text
+      await tx.moodRecord.deleteMany({ where: { messageId: { in: ids } } });
       await tx.message.deleteMany({ where: { conversationId: id } });
       await tx.conversation.delete({ where: { id } });
       return "hard";
@@ -181,7 +150,7 @@ export async function deleteConversation(id: string): Promise<{ ok: boolean; mod
 
   if (mode) {
     await audit({ actorId: user.id, action: "CONVERSATION_DELETED", targetType: "Conversation", targetId: id, studentId: user.id, meta: { mode } }).catch(() => undefined);
-    after(() => refreshMemory(user.id).catch(() => undefined)); // rebuild the context card without this conversation
+    after(() => refreshMemory(user.id).catch(() => undefined));
   }
   revalidatePath("/chat", "layout");
   return { ok: true, mode: mode ?? undefined };

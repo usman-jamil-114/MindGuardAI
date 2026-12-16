@@ -1,14 +1,11 @@
+// The MindGuard logo: the brain mark and the word mark.
+
 "use client";
 
-// File 37 — components/brand/logo.tsx
-// What it does: the MindGuard logo: the brain mark and the word mark.
 
-// Client component on purpose: the logo is placed twice on staff pages (sidebar + mobile header).
-// Each copy must run its own useId() so its gradient / clipPath ids are unique in the page.
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-// Left hemisphere, drawn for x < 60 and mirrored for the right one.
 const LOBES: Array<[number, number, number]> = [
   [44, 34, 14],
   [33, 50, 14],
@@ -25,10 +22,6 @@ const FOLDS: Array<[number, number, number, number, number, number, number, numb
   [44, 28, 48, 34, 54, 31, 55, 38],
 ];
 
-/**
- * The MindGuard brain: two hemispheres, mindful brown and empathy orange.
- * Default is the badge (rounded peach square). `bare` draws the brain alone, for use inside an existing container.
- */
 export function LogoMark({ size = 24, animate = false, bare = false, className }: { size?: number; animate?: boolean; bare?: boolean; className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [bg, left, right, clipL, clipR] = ["bg", "l", "r", "cl", "cr"].map((k) => `${k}${uid}`);
@@ -81,7 +74,6 @@ export function LogoMark({ size = 24, animate = false, bare = false, className }
   );
 }
 
-/** Brain mark and wordmark: "Mind" in brown, "Guard" in orange. */
 export function Logo({ label = "MindGuard", sub }: { label?: string; sub?: string }) {
   const split = label === "MindGuard";
   return (

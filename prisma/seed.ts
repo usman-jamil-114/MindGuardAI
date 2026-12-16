@@ -1,7 +1,4 @@
-// File 3 — prisma/seed.ts
-// What it does: fills a fresh database with the first data the app needs: the campus, the allowed university email
-// domains, the first admin account, the emergency helpline and guidance texts, and version 1 of the agent prompts.
-// Safe to run more than once. Run it with: npx prisma db seed
+// Fills a fresh database with the first data the app needs: the campus, the allowed university email domains, the first admin account, the emergency helpline and guidance texts, and version 1 of the agent prompts.
 
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
@@ -9,12 +6,9 @@ import { hashPassword } from "better-auth/crypto";
 import { prisma } from "../lib/db";
 import { PROMPTS_V1 } from "./seed-prompts";
 
-// The only email domains that may register.
 const UNIVERSITY_DOMAINS = ["cuilahore.edu.pk"];
 
-/** Creates the campus, domains, admin, helpline and guidance records, and prompt version 1 (each only if it does not exist yet). */
 async function main() {
-  // 1. Campus and allowed email domains
   const campus = await prisma.campus.upsert({
     where: { code: "LHR" },
     update: {},
@@ -29,7 +23,6 @@ async function main() {
     });
   }
 
-  // 2. First admin. The login details come from .env.
   const email = (process.env.SEED_ADMIN_EMAIL ?? "admin@cuilahore.edu.pk").toLowerCase();
   const password = process.env.SEED_ADMIN_PASSWORD ?? "admin1234";
   const name = process.env.SEED_ADMIN_NAME ?? "System Admin";
@@ -61,8 +54,6 @@ async function main() {
     console.log(`Admin ${email} already exists`);
   }
 
-  // 3. Knowledge records. Helpline numbers live ONLY here .
-  //    The university must add its counseling centre numbers before real use.
   const knowledge = [
     {
       id: "seed-guidance-now",
@@ -101,7 +92,6 @@ async function main() {
     await prisma.knowledgeRecord.upsert({ where: { id: k.id }, update: {}, create: { ...k, language: "EN" } });
   }
 
-  // 4. Prompt version 1 for each agent, active
   for (const [agent, content] of Object.entries(PROMPTS_V1)) {
     const a = agent as keyof typeof PROMPTS_V1;
     const found = await prisma.promptVersion.findUnique({ where: { agent_version: { agent: a, version: 1 } } });

@@ -1,6 +1,4 @@
-// File 105 — app/help/page.tsx
-// What it does: the Help page (/help), open to everyone even when logged out. It lists the verified helplines of the
-// student's campus (every number comes from the database) and the guidance texts.
+// The Help page (/help), open to everyone even when logged out.
 
 import Link from "next/link";
 import { Phone } from "lucide-react";
@@ -11,10 +9,6 @@ import { getCurrentUser } from "@/lib/auth/session";
 export const metadata = { title: "Get help now" };
 export const dynamic = "force-dynamic";
 
-/**
- * Get Help Now (). Open to everyone, even when logged out.
- * Every phone number comes from KnowledgeRecord ; none are written in code.
- */
 export default async function HelpPage() {
   const user = await getCurrentUser();
   const campusFilter = user?.campusId ? [{ campusId: null }, { campusId: user.campusId }] : [{ campusId: null }];

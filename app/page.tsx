@@ -1,6 +1,4 @@
-// File 51 — app/page.tsx
-// What it does: the landing page (/): what MindGuard is, how it works, privacy, and sign-up buttons. Signed-in people
-// see a way back into the app.
+// The landing page (/): what MindGuard is, how it works, privacy, and sign-up buttons.
 
 import Link from "next/link";
 import { Figtree } from "next/font/google";
@@ -12,7 +10,6 @@ import { SiteHeader } from "@/components/shell/site-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 
-// Headlines.
 const displayFont = Figtree({ subsets: ["latin"], display: "swap", variable: "--font-display", weight: ["500", "600", "700", "800"] });
 
 const SOFT = "shadow-[0_24px_40px_-24px_rgb(79_52_34/0.45),0_2px_6px_rgb(79_52_34/0.08)]";
@@ -34,24 +31,20 @@ function PillLink({ href, tone, dot, children }: { href: string; tone: string; d
   );
 }
 
-/** A real screenshot of the app inside a phone frame. */
 function Phone({ src, ratio = "aspect-[359/690]", className }: { src: string; ratio?: string; className?: string }) {
   return (
     <div className={cn("relative mx-auto w-[min(100%,290px)] rounded-[2.4rem] bg-brand p-[9px]", SOFT, className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" width={359} height={777} loading="lazy" decoding="async" className={cn("w-full rounded-[1.8rem] bg-paper object-cover object-top", ratio)} />
     </div>
   );
 }
 
-/** Landing (FR05-04: says plainly what MindGuard is and is not). Signed-in users see a way back into the app instead of sign-up. */
 export default async function Landing() {
   const user = await getCurrentUser();
   const appHome = user?.status === "ACTIVE" ? ROLE_HOME[user.role] : null;
   const t = await getTranslations("landing");
   const tc = await getTranslations("common");
 
-  // "2 a.m." is set in orange when the English title ends with it; other languages render the title whole.
   const title = t("title");
   const marker = "2 a.m.";
   const cut = title.indexOf(marker);
@@ -67,7 +60,6 @@ export default async function Landing() {
       <SiteHeader />
 
       <main>
-        {/* Hero */}
         <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 pt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:pb-28 lg:pt-16">
           <div>
             <h1 className="mg-display-font max-w-[13ch] text-balance text-[clamp(2.6rem,6.4vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-ink">
@@ -101,7 +93,6 @@ export default async function Landing() {
             <p className="mt-6 max-w-[54ch] text-secondary leading-relaxed text-ink-soft">{tc("aiNotice")}</p>
           </div>
 
-          {/* The real app in a phone, over sand-garden ripples */}
           <div className="relative mx-auto w-full max-w-md py-6">
             <div aria-hidden className="mg-ripples absolute -inset-10 rounded-full [mask-image:radial-gradient(circle,#000_30%,transparent_72%)]" />
             <div aria-hidden className="absolute start-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-green" />
@@ -109,7 +100,6 @@ export default async function Landing() {
           </div>
         </section>
 
-        {/* How it works */}
         <section className="mx-auto max-w-6xl px-5 py-12">
           <h2 className="mg-display-font max-w-[16ch] text-balance text-[clamp(2rem,4.4vw,3.25rem)] font-extrabold leading-[1.05] tracking-[-0.025em] text-ink">{t("howTitle")}</h2>
 
@@ -159,7 +149,6 @@ export default async function Landing() {
           </div>
         </section>
 
-        {/* Call to action */}
         <section className="mx-auto max-w-6xl px-5 py-12">
           <div className="relative overflow-hidden rounded-[40px] bg-marigold px-8 py-14 text-brand sm:px-14 sm:py-20">
             <div aria-hidden className="mg-ripples pointer-events-none absolute -end-24 -top-24 h-[28rem] w-[28rem] rounded-full opacity-70" />
@@ -187,7 +176,6 @@ export default async function Landing() {
           </div>
         </section>
 
-        {/* Privacy */}
         <section className="mx-auto max-w-6xl px-5 pb-20 pt-12">
           <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-14">
             <div>

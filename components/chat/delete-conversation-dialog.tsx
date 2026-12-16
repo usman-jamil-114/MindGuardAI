@@ -1,14 +1,12 @@
+// The confirmation window shown before a conversation is deleted.
+
 "use client";
 
-// File 103 — components/chat/delete-conversation-dialog.tsx
-// What it does: the confirmation window shown before a conversation is deleted. It uses the browser's own dialog, so
-// focus stays inside it and Esc closes it.
 
 import { LoaderCircle } from "lucide-react";
 import { useTranslations } from "@/lib/messages";
 import { useEffect, useRef } from "react";
 
-/** Confirmation before a conversation is deleted. Native <dialog>: focus trap, Esc to close, aria-modal. */
 export function DeleteConversationDialog({
   title,
   flagged,
@@ -38,7 +36,6 @@ export function DeleteConversationDialog({
       ref={ref}
       aria-labelledby="delete-convo-title"
       aria-describedby="delete-convo-body"
-      // Esc fires "cancel"; block it while the request runs so the dialog cannot vanish mid-delete.
       onCancel={(e) => {
         e.preventDefault();
         if (!pending) onCancel();

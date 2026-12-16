@@ -1,5 +1,4 @@
-// File 46 — components/shell/user-chip.tsx
-// What it does: the person's initials, name and a detail line, with the log-out button, at the foot of a sidebar.
+// The person's initials, name and a detail line, with the log-out button, at the foot of a sidebar.
 
 import { LogoutButton } from "./logout-button";
 
@@ -12,7 +11,6 @@ export function initials(name: string) {
     .join("");
 }
 
-/** Who is signed in, with log out. Sits at the foot of every sidebar. */
 export function UserChip({ name, detail }: { name: string; detail: string }) {
   return (
     <div className="flex items-center gap-3">

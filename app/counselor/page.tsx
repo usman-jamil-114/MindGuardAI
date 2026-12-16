@@ -1,6 +1,4 @@
-// File 78 — app/counselor/page.tsx
-// What it does: the counselor dashboard (/counselor): open cases, average time to acknowledge, students with declining
-// mood, average wellness, the active cases and cases per week.
+// The counselor dashboard (/counselor): open cases, average time to acknowledge, students with declining mood, average wellness, the active cases and cases per week.
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -11,7 +9,6 @@ import { activeCases, campusStats, registration, requireCounselor } from "@/lib/
 export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
-/** The dashboard of the counselor's campus. */
 export default async function CounselorDashboard() {
   const me = await requireCounselor();
   const [stats, cases] = await Promise.all([campusStats(me.campusId), activeCases(me.campusId)]);

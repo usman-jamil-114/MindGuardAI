@@ -1,8 +1,7 @@
+// The form used on admin pages: shows an error under the form, a toast when saved, and can clear itself or go to another page.
+
 "use client";
 
-// File 126 — components/admin/action-form.tsx
-// What it does: the form used on admin pages: shows an error under the form, a toast when saved, and can clear itself or
-// go to another page. Also holds the shared Textarea.
 
 import { useKeepForm } from "@/lib/use-keep-form";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -12,7 +11,6 @@ import type { AdminState } from "@/lib/admin/prompt-actions";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
 
-/** Server-action form for the admin console: inline error, toast on save, optional reset or redirect. */
 export function ActionForm({
   action,
   children,
@@ -48,7 +46,6 @@ export function ActionForm({
   );
 }
 
-/** A styled multi-line text box. */
 export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea

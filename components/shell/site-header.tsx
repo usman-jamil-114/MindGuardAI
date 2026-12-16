@@ -1,13 +1,10 @@
-// File 48 — components/shell/site-header.tsx
-// What it does: the top bar of the landing, sign-in and Help pages, with the "Get help" link (hidden on the Help page
-// itself).
+// The top bar of the landing, sign-in and Help pages, with the "Get help" link (hidden on the Help page itself).
 
 import Link from "next/link";
 import { LifeBuoy } from "lucide-react";
 import { getTranslations } from "@/lib/messages";
 import { Logo } from "@/components/brand/logo";
 
-/** Header for public pages (landing, auth, help). */
 export async function SiteHeader({ right, className = "", hideHelp = false }: { right?: React.ReactNode; className?: string; hideHelp?: boolean }) {
   const tc = await getTranslations("common");
   return (

@@ -1,10 +1,7 @@
-// File 4 — lib/mail.ts
-// What it does: sends an email through the Brevo API. If no Brevo key is set, it prints the email in the terminal
-// instead, so verification codes can be read during development.
+// Sends an email through the Brevo API.
 
 type Mail = { to: string; subject: string; text: string };
 
-/** Sends one plain-text email (or prints it in the terminal when Brevo is not configured). */
 export async function sendEmail({ to, subject, text }: Mail) {
   const apiKey = process.env.BREVO_API_KEY;
   const fromEmail = process.env.BREVO_FROM_EMAIL;

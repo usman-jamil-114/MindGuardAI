@@ -1,5 +1,4 @@
-// File 66 — app/(auth)/pending/page.tsx
-// What it does: the account status page (/pending): waiting for approval, rejected or deactivated.
+// The account status page (/pending): waiting for approval, rejected or deactivated.
 
 import Link from "next/link";
 import { getTranslations } from "@/lib/messages";

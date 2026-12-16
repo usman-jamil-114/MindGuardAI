@@ -1,5 +1,4 @@
-// File 80 — prisma7.config.ts
-// What it does: Prisma settings: where the schema and the database URL are.
+// Prisma settings: where the schema and the database URL are.
 
 import "dotenv/config";
 import { defineConfig } from "prisma/config";

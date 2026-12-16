@@ -1,14 +1,12 @@
+// Checks every 15 seconds while a counselor has the console open and shows a toast for each new case alert, with a button to open the case.
+
 "use client";
 
-// File 116 — components/counselor/live-alerts.tsx
-// What it does: checks every 15 seconds while a counselor has the console open and shows a toast for each new case
-// alert, with a button to open the case.
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-/** Polls for new case alerts while a counselor has the console open and shows a toast. */
 export function LiveAlerts() {
   const router = useRouter();
   const since = useRef(new Date().toISOString());
@@ -39,7 +37,6 @@ export function LiveAlerts() {
           if (data.alerts.length) router.refresh();
         }
       } catch {
-        /* offline: try again next tick */
       }
       if (!stop) setTimeout(tick, 15_000);
     };

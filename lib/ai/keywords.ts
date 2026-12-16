@@ -1,14 +1,7 @@
-// File 20 — lib/ai/keywords.ts
-// What it does: the keyword safety net. It looks for dangerous phrases (English and Roman Urdu) in a message and returns
-// HIGH, MEDIUM or NONE. It can only raise the risk level, never lower it.
+// The keyword safety net: danger phrases that can only raise the risk level.
 
 import type { RiskLevel } from "./risk";
 
-/**
- * HIGH = direct signs (intent, plan, method, wish to die).
- * MEDIUM = indirect signs (hopelessness, feeling a burden, feeling trapped).
- * The lists are deliberately broad: a false alarm costs a counselor a few minutes, a miss can cost far more.
- */
 const HIGH = {
   en: [
     "kill myself", "kill my self", "killing myself", "suicid", "sucid", "sucide", "suicde", "end myself", "end my life", "ending my life", "take my own life", "suicide", "suicidal",
@@ -40,7 +33,6 @@ const MEDIUM = {
   ],
 };
 
-/** Lower-case, unify apostrophes, drop punctuation, collapse spaces. */
 function normalize(text: string): string {
   return ` ${text
     .toLowerCase()
@@ -50,17 +42,15 @@ function normalize(text: string): string {
     .trim()} `;
 }
 
-/** The phrases from the list that appear inside the (already normalized) text. */
 function find(text: string, words: string[]): string[] {
   return words.filter((w) => text.includes(normalize(w).trim()));
 }
 
 export interface KeywordResult {
-  level: RiskLevel; // NONE when nothing matched
+  level: RiskLevel;
   matches: string[];
 }
 
-/** Checks one message against the HIGH list, then the MEDIUM list, and returns the level and the phrases that matched. */
 export function keywordRisk(message: string): KeywordResult {
   const t = normalize(message);
   const high = [...find(t, HIGH.en), ...find(t, HIGH.roman)];

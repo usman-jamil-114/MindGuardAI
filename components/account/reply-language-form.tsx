@@ -1,8 +1,7 @@
+// The choice of the language MindGuard replies in (English or Roman Urdu).
+
 "use client";
 
-// File 113 — components/account/reply-language-form.tsx
-// What it does: the choice of the language MindGuard replies in (English or Roman Urdu). It saves when you pick one; the
-// screens stay in English.
 
 import { LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -14,7 +13,6 @@ const OPTIONS = [
   { value: "ROMAN_UR", label: "Roman Urdu" },
 ] as const;
 
-/** Which language MindGuard replies in. It saves when you pick; the app screens stay in English. */
 export function ReplyLanguageForm({ initial }: { initial: "EN" | "ROMAN_UR" }) {
   const [value, setValue] = useState<"EN" | "ROMAN_UR">(initial);
   const [message, setMessage] = useState<string | null>(null);

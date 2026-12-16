@@ -1,7 +1,4 @@
-// File 1 — prisma/schema.prisma
-// What it does: defines every database table (users, sessions, campuses, consents, conversations, messages, mood records,
-// memory, cases and alerts, helplines, prompts, notifications, audit log) and the roles and statuses a user can have.
-// Change it, then run: npx prisma db push, then npx prisma generate.
+// Defines every database table (users, sessions, campuses, consents, conversations, messages, mood records, memory, cases and alerts, helplines, prompts, notifications, audit log) and the roles and statuses a user can have.
 
 generator client {
   provider = "prisma-client"
@@ -35,14 +32,12 @@ enum ConsentType {
   RESEARCH
 }
 
-/// The language MindGuard replies in (the screens are always English).
 enum Language {
   EN
   UR
   ROMAN_UR
 }
 
-/// The three AI jobs. A saved prompt and every agent run belongs to one of them.
 enum AgentName {
   CRISIS
   MOOD
@@ -111,17 +106,16 @@ model StudentProfile {
   program   String?
   rollNo    String?
   language  Language @default(EN)
-  phone     String? // encrypted, optional; a counselor sees it only while the student's case is active
-  emergencyContact String? // encrypted JSON {name, relation, phone}
+  phone     String?
+  emergencyContact String?
   updatedAt DateTime @updatedAt
 }
 
-/// Extra details of a counselor: the phone number the alerts and students use, and whether they are on call now.
 model CounselorProfile {
   userId       String    @id
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade, map: "CounselorProfile_counselor_fkey")
   phone        String?
-  isOnCall     Boolean   @default(false) // only true when phone is set
+  isOnCall     Boolean   @default(false)
   approvedById String?
   approvedBy   User?     @relation("ApprovedBy", fields: [approvedById], references: [id], map: "CounselorProfile_approvedByAdmin_fkey")
   approvedAt   DateTime?
@@ -130,7 +124,6 @@ model CounselorProfile {
   @@index([isOnCall])
 }
 
-/// Append-only: we never edit a row. The newest row per type is the current answer.
 model Consent {
   id        String      @id @default(cuid())
   userId    String
@@ -175,20 +168,19 @@ enum MoodSeverity {
   SEVERE
 }
 
-/// One mood reading per student message. Derived from the message text; never shown to the student as a diagnosis.
 model MoodRecord {
   id                 String       @id @default(cuid())
   messageId          String       @unique
   message            Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
   studentId          String
   student            User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  emotions           Json // [{ "name": "sadness", "intensity": 0.8 }]
+  emotions           Json
   predominantEmotion String
   sentiment          Sentiment
-  wellnessScore      Int // 1 = very low, 10 = very good
+  wellnessScore      Int
   severity           MoodSeverity
   symptoms           String[]
-  depressionCategory String? // closest pattern, NOT a diagnosis
+  depressionCategory String?
   createdAt          DateTime     @default(now())
 
   @@index([studentId, createdAt])
@@ -205,13 +197,11 @@ model Conversation {
   id            String    @id @default(cuid())
   studentId     String
   student       User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  title         String? // encrypted
+  title         String?
   lastMessageAt DateTime  @default(now())
-  currentRisk RiskLevel @default(NONE) // risk of the latest student message
-  riskFlagged Boolean   @default(false) // true once any message was MEDIUM or HIGH; never goes back
+  currentRisk RiskLevel @default(NONE)
+  riskFlagged Boolean   @default(false)
   createdAt     DateTime  @default(now())
-  /// Student-initiated soft delete. Hidden from the student everywhere; flagged or case-linked conversations stay
-  /// readable by the counselor of an active case.
   deletedAt     DateTime?
   messages      Message[]
 
@@ -231,9 +221,9 @@ model Message {
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         Sender
-  content        String // encrypted
+  content        String
   createdAt      DateTime     @default(now())
-  riskLevel RiskLevel? // set for STUDENT messages; empty for AI replies
+  riskLevel RiskLevel?
   moodRecord     MoodRecord?
   agentRuns      AgentRun[]
   triggeredCases Case[]
@@ -247,10 +237,10 @@ model User {
   email         String
   emailVerified Boolean    @default(false)
   image         String?
-  role          Role       @default(STUDENT)               // NEW
-  status        UserStatus @default(PENDING_VERIFICATION)  // NEW
-  campusId      String?                                    // NEW
-  campus        Campus?    @relation(fields: [campusId], references: [id])  // NEW
+  role          Role       @default(STUDENT)
+  status        UserStatus @default(PENDING_VERIFICATION)
+  campusId      String?
+  campus        Campus?    @relation(fields: [campusId], references: [id])
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   sessions      Session[]
@@ -272,8 +262,8 @@ model User {
   promptVersions     PromptVersion[]
 
   @@unique([email])
-  @@index([role, status])  // NEW
-  @@index([campusId])      // NEW
+  @@index([role, status])
+  @@index([campusId])
   @@map("user")
 }
 
@@ -328,7 +318,6 @@ model Verification {
 }
 
 
-/// One saved call of an AI agent: which prompt, how many tokens, how long, did it work. Used for cost and debugging.
 model AgentRun {
   id              String         @id @default(cuid())
   messageId       String?
@@ -350,7 +339,6 @@ model AgentRun {
   @@index([agent, createdAt])
 }
 
-/// A short plain-language background summary of a student. A new version is saved only when it changes.
 model ContextCard {
   id            String    @id @default(cuid())
   studentId     String
@@ -365,7 +353,6 @@ model ContextCard {
   @@index([trend])
 }
 
-/// One thing MindGuard remembers about a student (for now: a symptom or topic that came up at least twice).
 model MemoryItem {
   id                   String     @id @default(cuid())
   studentId            String
@@ -379,7 +366,6 @@ model MemoryItem {
   @@index([studentId, deletedAt])
 }
 
-/// A HIGH-risk message turns into a case that the on-call counselors of the campus work on.
 model Case {
   id               String     @id @default(cuid())
   studentId        String
@@ -389,7 +375,7 @@ model Case {
   status           CaseStatus @default(OPEN)
   riskLevel        RiskLevel
   warningSigns     String[]
-  summary          Json // { riskLevel, warningSigns, contextCard, passes[], keywordMatches[] }
+  summary          Json
   triggerMessageId String?
   triggerMessage   Message?   @relation(fields: [triggerMessageId], references: [id], onDelete: SetNull)
   openedAt         DateTime   @default(now())
@@ -401,12 +387,10 @@ model Case {
 
   alerts Alert[]
 
-  // Only one active case per student (a second HIGH message reuses it).
   @@unique([studentId], map: "case_one_active_per_student", where: raw("status IN ('OPEN', 'ACKNOWLEDGED')"))
   @@index([campusId, status, openedAt])
 }
 
-/// One alert sent to one counselor about one case. Alerts are in-app only (no email).
 model Alert {
   id          String       @id @default(cuid())
   caseId      String
@@ -422,11 +406,10 @@ model Alert {
   @@index([caseId])
 }
 
-/// Content the admins manage. A HELPLINE record is the ONLY source of phone numbers shown to students.
 model KnowledgeRecord {
   id        String        @id @default(cuid())
   type      KnowledgeType
-  campusId  String? // empty = applies to all campuses
+  campusId  String?
   campus    Campus?       @relation(fields: [campusId], references: [id])
   language  Language      @default(EN)
   title     String
@@ -440,7 +423,6 @@ model KnowledgeRecord {
   @@index([type, active])
 }
 
-/// A saved version of an agent's instructions. Admins add new versions and switch the active one.
 model PromptVersion {
   id          String    @id @default(cuid())
   agent       AgentName
@@ -455,16 +437,14 @@ model PromptVersion {
   runs AgentRun[]
 
   @@unique([agent, version])
-  // Only one active version per agent.
   @@unique([agent], map: "prompt_one_active_per_agent", where: raw("\"isActive\" = true"))
 }
 
-/// A message shown inside the app to a user (for example "High-risk case" for an on-call counselor).
 model Notification {
   id        String    @id @default(cuid())
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String // CASE_ALERT, ADMIN_WARNING, COUNSELOR_PENDING ...
+  type      String
   title     String
   body      String
   link      String?
@@ -474,7 +454,6 @@ model Notification {
   @@index([userId, readAt, createdAt])
 }
 
-/// Append-only: application code never updates or deletes rows. Records who did what to whom.
 model AuditLog {
   id         String      @id @default(cuid())
   actorId    String?

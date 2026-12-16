@@ -1,6 +1,4 @@
-// File 31 — lib/auth/student-details.ts
-// What it does: checks the study details (term, year, program, roll number) and the consents of a student, and saves them.
-// The register action (File 14) and the onboarding action (File 15) both use it, so both apply the same rules.
+// Checks the study details (term, year, program, roll number) and the consents of a student, and saves them.
 
 import "server-only";
 import { prisma } from "@/lib/db";
@@ -8,7 +6,6 @@ import { CONSENT_TYPES, REQUIRED_CONSENTS, type ConsentType } from "./consents";
 
 export type StudentDetails = { term: "FA" | "SP"; year: number; program: string; rollNo: string; consents: ConsentType[] };
 
-/** Checks the form values. Returns the clean details, or the first problem as a message. */
 export function checkStudentDetails(input: {
   term?: string;
   year?: string | number;
@@ -30,7 +27,6 @@ export function checkStudentDetails(input: {
   return { ok: true, data: { term, year, program, rollNo, consents } };
 }
 
-/** The two database writes that save a student's details and consents (one row per consent, granted or not). */
 export function saveStudentDetails(userId: string, d: StudentDetails) {
   return [
     prisma.studentProfile.upsert({

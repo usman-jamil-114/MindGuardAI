@@ -1,7 +1,7 @@
+// One sidebar link that highlights itself when its page is open.
+
 "use client";
 
-// File 44 — components/shell/nav-link.tsx
-// What it does: one sidebar link that highlights itself when its page is open.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";

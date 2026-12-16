@@ -1,7 +1,7 @@
+// The "Continue with Google" button.
+
 "use client";
 
-// File 53 — app/(auth)/google-button.tsx
-// What it does: the "Continue with Google" button.
 
 import { useTranslations } from "@/lib/messages";
 import { useState } from "react";
@@ -20,7 +20,6 @@ export function GoogleButton() {
       onClick={async () => {
         setBusy(true);
         try {
-          // Better Auth adds ?error=<code> to the error URL; the login page turns it into a message.
           const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/go", errorCallbackURL: "/login" });
           if (error) setBusy(false);
         } catch {

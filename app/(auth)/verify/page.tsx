@@ -1,5 +1,4 @@
-// File 59 — app/(auth)/verify/page.tsx
-// What it does: the page (/verify) where the 6-digit email code is entered.
+// The page (/verify) where the 6-digit email code is entered.
 
 import { redirect } from "next/navigation";
 import { getTranslations } from "@/lib/messages";

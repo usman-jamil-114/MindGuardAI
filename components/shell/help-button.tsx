@@ -1,13 +1,10 @@
-// File 104 — components/shell/help-button.tsx
-// What it does: the "Get help now" button shown on every student screen. It opens the Help page with the verified phone
-// numbers.
+// The "Get help now" button shown on every student screen.
 
 import Link from "next/link";
 import { LifeBuoy } from "lucide-react";
 import { getTranslations } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
-/** Visible on every student screen. `block` = full-width rail button, `compact` = top-bar pill. */
 export async function HelpButton({ variant = "compact", className }: { variant?: "compact" | "block" | "row"; className?: string }) {
   const t = await getTranslations("common");
   return (

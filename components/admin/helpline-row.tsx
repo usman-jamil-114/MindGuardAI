@@ -1,8 +1,7 @@
+// One helpline in the admin list: Active/Inactive badge, Edit (opens a form in place), Activate/Deactivate and Delete (asks to confirm).
+
 "use client";
 
-// File 127 — components/admin/helpline-row.tsx
-// What it does: one helpline in the admin list: Active/Inactive badge, Edit (opens a form in place), Activate/Deactivate
-// and Delete (asks to confirm).
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -21,7 +20,6 @@ export interface HelplineItem {
   active: boolean;
 }
 
-/** One helpline in the admin list: Active/Inactive badge, Edit, Activate/Deactivate, Delete. Edit opens a form in place. */
 export function HelplineRow({ item, campuses }: { item: HelplineItem; campuses: Array<{ id: string; name: string }> }) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);

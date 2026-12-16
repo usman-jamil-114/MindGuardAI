@@ -1,7 +1,7 @@
+// The counselor's own form: alert phone number and the "I am on call" switch.
+
 "use client";
 
-// File 117 — components/counselor/on-call-form.tsx
-// What it does: the counselor's own form: alert phone number and the "I am on call" switch.
 
 import { useKeepForm } from "@/lib/use-keep-form";
 import { toast } from "sonner";
@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { updateOnCall, type ActionState } from "@/lib/counselor/actions";
 
-/** The on-call form. */
 export function OnCallForm({ phone, onCall }: { phone: string; onCall: boolean }) {
   const { state, pending, onSubmit } = useKeepForm<ActionState>(
     async (prev, fd) => {

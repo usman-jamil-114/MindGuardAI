@@ -1,5 +1,4 @@
-// File 39 — components/ui/field.tsx
-// What it does: form pieces: Field (label + hint + error), Input, Select, FormError and FormNotice.
+// Form pieces: Field (label + hint + error), Input, Select, FormError and FormNotice.
 
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";

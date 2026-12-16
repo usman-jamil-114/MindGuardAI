@@ -1,6 +1,4 @@
-// File 120 — app/counselor/cases/[id]/conversations/page.tsx
-// What it does: the flagged conversations of a case in full. Only while the case is active. Every view is written to the
-// audit log.
+// The flagged conversations of a case in full.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,12 +11,10 @@ import { audit } from "@/lib/audit";
 export const metadata = { title: "Flagged conversations" };
 export const dynamic = "force-dynamic";
 
-/** Formats a time in Pakistan time. */
 function fmt(d: Date) {
   return d.toLocaleString("en-PK", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" });
 }
 
-/** The student's flagged conversations in full. Every view is written to the audit log. */
 export default async function FlaggedConversationsPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireCounselor();
   const { id } = await params;

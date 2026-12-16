@@ -1,15 +1,13 @@
+// The consent switches on the Account page.
+
 "use client";
 
-// File 107 — components/account/consent-section.tsx
-// What it does: the consent switches on the Account page. The student can withdraw or give back each consent;
-// withdrawing a required one pauses the chat.
 
 import { useTranslations } from "@/lib/messages";
 import { useState, useTransition } from "react";
 import { CONSENT_TYPES, CONSENTS, REQUIRED_CONSENTS, type ConsentType } from "@/lib/auth/consents";
 import { setConsent } from "@/lib/auth/consent-actions";
 
-/** the student withdraws or gives back each consent. */
 export function ConsentSection({ initial }: { initial: Partial<Record<ConsentType, boolean>> }) {
   const t = useTranslations("account");
   const ta = useTranslations("auth");

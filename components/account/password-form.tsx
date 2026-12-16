@@ -1,8 +1,7 @@
+// The change-password form (email and password accounts only).
+
 "use client";
 
-// File 110 — components/account/password-form.tsx
-// What it does: the change-password form (email and password accounts only). Other devices are signed out after a
-// change.
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "@/lib/messages";
@@ -12,7 +11,6 @@ import { Field, FormError } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { authClient } from "@/lib/auth/client";
 
-/** change password while logged in (email + password accounts only). Other sessions are signed out. */
 export function PasswordForm() {
   const t = useTranslations("account");
   const [error, setError] = useState<string | null>(null);

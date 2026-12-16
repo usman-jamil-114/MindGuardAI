@@ -1,7 +1,7 @@
+// The server actions of the helplines page: add, edit, show/hide, delete a helpline, and one click to add a counselor as a helpline.
+
 "use server";
 
-// File 97 — lib/admin/helpline-actions.ts
-// What it does: the server actions of the helplines page: add, edit, show/hide, delete a helpline, and one click to add a counselor as a helpline. Every helpline number students see comes from here.
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
@@ -9,7 +9,6 @@ import { audit } from "@/lib/audit";
 import { requireAdmin } from "./require-admin";
 import type { AdminState } from "./prompt-actions";
 
-/** A helpline number: 3 to 15 digits, with an optional leading +. Spaces and dashes are removed. */
 function cleanHelplinePhone(raw: string): string | null {
   const phone = raw.replace(/[^\d+]/g, "");
   return /^\+?\d{3,15}$/.test(phone) ? phone : null;
@@ -20,7 +19,6 @@ function revalidate() {
   revalidatePath("/help");
 }
 
-/** Admin adds a new helpline. Every helpline number the students see comes from this table. */
 export async function createHelpline(_prev: AdminState, fd: FormData): Promise<AdminState> {
   const me = await requireAdmin("content:manage");
   const title = String(fd.get("title") ?? "").trim().slice(0, 120);
@@ -40,7 +38,6 @@ export async function createHelpline(_prev: AdminState, fd: FormData): Promise<A
   return { ok: true, saved: Date.now() };
 }
 
-/** Admin edits a helpline's name, number, description or campus. */
 export async function updateHelpline(id: string, input: { title: string; phone: string; body: string; campusId: string }): Promise<{ ok: boolean; error?: string }> {
   const me = await requireAdmin("content:manage");
   const title = String(input?.title ?? "").trim().slice(0, 120);
@@ -48,7 +45,7 @@ export async function updateHelpline(id: string, input: { title: string; phone: 
   const phone = cleanHelplinePhone(String(input?.phone ?? ""));
   const campusId = String(input?.campusId ?? "") || null;
   if (!title) return { ok: false, error: "Write a name for the helpline." };
-  if (!phone) return { ok: false, error: "Enter a valid phone number, for example  or +923001234567." };
+  if (!phone) return { ok: false, error: "Enter a valid phone number, for example +923001234567." };
   if (campusId && !(await prisma.campus.findUnique({ where: { id: campusId }, select: { id: true } }))) return { ok: false, error: "Unknown campus." };
   const r = await prisma.knowledgeRecord.updateMany({ where: { id, type: "HELPLINE" }, data: { title, phone, body: body || "Call for support.", campusId } });
   if (!r.count) return { ok: false, error: "This helpline no longer exists." };
@@ -57,7 +54,6 @@ export async function updateHelpline(id: string, input: { title: string; phone: 
   return { ok: true };
 }
 
-/** Make a helpline active (shown to students) or inactive. */
 export async function setHelplineActive(id: string, active: boolean) {
   const me = await requireAdmin("content:manage");
   const r = await prisma.knowledgeRecord.updateMany({ where: { id, type: "HELPLINE" }, data: { active } });
@@ -66,7 +62,6 @@ export async function setHelplineActive(id: string, active: boolean) {
   revalidate();
 }
 
-/** Remove a helpline for good. */
 export async function deleteHelpline(id: string) {
   const me = await requireAdmin("content:manage");
   const row = await prisma.knowledgeRecord.findFirst({ where: { id, type: "HELPLINE" }, select: { title: true } });
@@ -76,10 +71,6 @@ export async function deleteHelpline(id: string) {
   revalidate();
 }
 
-/**
- * One click: an active counselor becomes a helpline for their own campus, using their name, phone and email.
- * The record id comes from the counselor id, so clicking twice never creates a second one, and a hidden one is shown again.
- */
 export async function addCounselorAsHelpline(counselorId: string) {
   const me = await requireAdmin("content:manage");
   const c = await prisma.user.findFirst({

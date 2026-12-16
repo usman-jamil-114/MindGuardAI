@@ -1,8 +1,7 @@
+// The form to add, change or remove one emergency contact (name, relation, phone).
+
 "use client";
 
-// File 108 — components/account/emergency-contact-form.tsx
-// What it does: the form to add, change or remove one emergency contact (name, relation, phone). Clear all fields and
-// save to remove it.
 
 import { Button } from "@/components/ui/button";
 import { useState, useTransition } from "react";
@@ -16,7 +15,6 @@ interface Contact {
 
 const input = "h-11 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-body text-ink focus:border-marigold focus:outline-none";
 
-/** add, update or remove one emergency contact. Clear all three fields and save to remove it. */
 export function EmergencyContactForm({ initial }: { initial: Contact }) {
   const [value, setValue] = useState<Contact>(initial);
   const [message, setMessage] = useState<string | null>(null);

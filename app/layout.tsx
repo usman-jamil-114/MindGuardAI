@@ -1,5 +1,4 @@
-// File 50 — app/layout.tsx
-// What it does: the root layout: font, page title, and the toast area. Wraps every page.
+// The root layout: font, page title, and the toast area.
 
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -7,7 +6,6 @@ import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-// Inter for every screen (English and Roman Urdu). One variable file covers 400–700.
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {

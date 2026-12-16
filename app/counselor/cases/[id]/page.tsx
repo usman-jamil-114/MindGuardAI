@@ -1,6 +1,4 @@
-// File 119 — app/counselor/cases/[id]/page.tsx
-// What it does: one case: why the risk was raised, background summary, actions, contact details (only while the case is
-// active), and the timeline.
+// One case: why the risk was raised, background summary, actions, contact details (only while the case is active), and the timeline.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +11,6 @@ import { caseDetail, requireCounselor } from "@/lib/counselor/queries";
 export const metadata = { title: "Case" };
 export const dynamic = "force-dynamic";
 
-/** Formats a time in Pakistan time. */
 function fmt(d: Date | null) {
   return d
     ? d.toLocaleString("en-PK", {
@@ -24,7 +21,6 @@ function fmt(d: Date | null) {
     : "-";
 }
 
-/** One case: why it was raised, background, actions, contact and timeline. */
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireCounselor();
   const { id } = await params;
@@ -87,7 +83,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 </tr>
               </tbody>
             </table>
-            <p className="mt-3 text-caption text-ink-faint">The final level is the highest of the three assessments; keywords can only raise it.</p>
+            <p className="mt-3 text-caption text-ink-faint">The final level is the highest of the assessments above; keywords can only raise it.</p>
           </Panel>
 
           <Panel>
@@ -130,7 +126,6 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             {(c.status === "RESOLVED" || c.status === "FALSE_POSITIVE") && <p className="mt-2 text-caption text-ink-soft">Closed {fmt(c.resolvedAt)}</p>}
           </Panel>
 
-          {/* contact details only while the case is open or acknowledged */}
           <Panel>
             <h2 className="mb-3 text-body font-bold text-ink">Contact</h2>
             {c.contact ? (

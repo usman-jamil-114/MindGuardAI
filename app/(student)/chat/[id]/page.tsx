@@ -1,5 +1,4 @@
-// File 71 — app/(student)/chat/[id]/page.tsx
-// What it does: one conversation (/chat/<id>). Only its owner can open it; anyone else gets "not found".
+// One conversation (/chat/<id>).
 
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
@@ -11,7 +10,6 @@ import { requireRole } from "@/lib/auth/session";
 export const metadata = { title: "Chat" };
 export const dynamic = "force-dynamic";
 
-/** A conversation. Only its owner can open it: anyone else gets "not found". */
 export default async function ConversationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ q?: string }> }) {
   const user = await requireRole(["STUDENT"]);
   const [{ id }, { q }] = await Promise.all([params, searchParams]);

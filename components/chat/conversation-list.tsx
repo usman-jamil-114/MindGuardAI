@@ -1,8 +1,7 @@
+// The "Recents" list in the student sidebar: past conversations, All / Flagged tabs, a menu to delete a conversation (with confirmation and a message).
+
 "use client";
 
-// File 72 — components/chat/conversation-list.tsx
-// What it does: the "Recents" list in the student sidebar: past conversations, All / Flagged tabs, a menu to delete a
-// conversation (with confirmation and a message). It can be folded and has no scrollbar of its own.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -30,7 +29,6 @@ function when(iso: string) {
     : d.toLocaleDateString("en-PK", { day: "numeric", month: "short", timeZone: "Asia/Karachi" });
 }
 
-/** the "Recents" section of the sidebar: past conversations, flagged filter. It can be folded; it has no scrollbar of its own. */
 export function ConversationList({ items }: { items: ConversationListItem[] }) {
   const t = useTranslations("chat");
   const path = usePathname();
@@ -46,7 +44,6 @@ export function ConversationList({ items }: { items: ConversationListItem[] }) {
       return !v;
     });
   }
-  // Ids hidden immediately on delete; the server list catches up after revalidation.
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [menuId, setMenuId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<ConversationListItem | null>(null);
@@ -143,7 +140,6 @@ export function ConversationList({ items }: { items: ConversationListItem[] }) {
                 onClick={() => setMenuId(menuId === c.id ? null : c.id)}
                 className={cn(
                   "absolute end-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-ink-soft transition-opacity hover:bg-surface-2 hover:text-ink",
-                  // always visible on touch; on desktop revealed on hover / focus / open
                   "lg:opacity-0 lg:focus-visible:opacity-100 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100",
                   menuId === c.id && "bg-surface-2 lg:opacity-100",
                 )}

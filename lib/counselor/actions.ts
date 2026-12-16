@@ -1,7 +1,7 @@
+// The server actions of the counselor: acknowledge a case, close it (resolved or false positive, with a note), and set their own phone number and on-call status.
+
 "use server";
 
-// File 94 — lib/counselor/actions.ts
-// What it does: the server actions of the counselor: acknowledge a case, close it (resolved or false positive, with a note), and set their own phone number and on-call status. Each one checks the role, the campus and writes the audit log.
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
@@ -15,20 +15,19 @@ async function ownCase(caseId: string, campusId: string) {
   return prisma.case.findFirst({ where: { id: caseId, campusId }, select: { id: true, status: true, studentId: true } });
 }
 
-/** A counselor takes a case (OPEN to ACKNOWLEDGED). The student then sees who is handling it. */
 export async function acknowledgeCase(caseId: string): Promise<ActionState> {
   const me = await requireCounselor();
   authorize(me, "case:update");
   const c = await ownCase(caseId, me.campusId);
   if (!c) return { ok: false, error: "Case not found." };
   if (c.status !== "OPEN") return { ok: false, error: "This case is no longer open." };
-  await prisma.case.update({ where: { id: caseId }, data: { status: "ACKNOWLEDGED", acknowledgedAt: new Date(), acknowledgedById: me.id } });
+  const taken = await prisma.case.updateMany({ where: { id: caseId, status: "OPEN" }, data: { status: "ACKNOWLEDGED", acknowledgedAt: new Date(), acknowledgedById: me.id } });
+  if (taken.count === 0) return { ok: false, error: "This case is no longer open." };
   await audit({ actorId: me.id, action: "CASE_ACKNOWLEDGED", targetType: "Case", targetId: caseId, studentId: c.studentId });
   revalidatePath("/counselor", "layout");
   return { ok: true };
 }
 
-/** A counselor closes a case as resolved or false positive, with a note. */
 export async function closeCase(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const me = await requireCounselor();
   authorize(me, "case:update");
@@ -61,7 +60,6 @@ export async function closeCase(_prev: ActionState, formData: FormData): Promise
   return { ok: true };
 }
 
-/** Own on-call status and phone; on call needs a phone number. */
 export async function updateOnCall(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const me = await requireCounselor();
   authorize(me, "oncall:self");

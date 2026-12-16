@@ -1,5 +1,4 @@
-// File 76 — app/admin/approvals/page.tsx
-// What it does: the counselor approvals list (/admin/approvals) with Approve and Reject buttons.
+// The counselor approvals list (/admin/approvals) with Approve and Reject buttons.
 
 import { prisma } from "@/lib/db";
 import { initials } from "@/components/shell/user-chip";
@@ -10,7 +9,6 @@ import { decideCounselor } from "@/lib/admin/approval-actions";
 export const metadata = { title: "Approvals" };
 export const dynamic = "force-dynamic";
 
-/** FR19-01..03. Staff and students share a domain, so check the name and email before approving. */
 export default async function ApprovalsPage() {
   const pending = await prisma.user.findMany({
     where: { role: "COUNSELOR", status: "PENDING_APPROVAL" },

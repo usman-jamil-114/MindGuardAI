@@ -1,8 +1,7 @@
+// The buttons on a case: Acknowledge, and Resolve / False positive with an outcome note.
+
 "use client";
 
-// File 115 — components/counselor/case-actions.tsx
-// What it does: the buttons on a case: Acknowledge, and Resolve / False positive with an outcome note. Hidden when the
-// case is already closed.
 
 import { useKeepForm } from "@/lib/use-keep-form";
 import { useState, useTransition } from "react";
@@ -11,11 +10,9 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
 import { acknowledgeCase, closeCase, type ActionState } from "@/lib/counselor/actions";
 
-/** The actions of one case. */
 export function CaseActions({ caseId, status }: { caseId: string; status: string }) {
   const [pending, start] = useTransition();
   const [ackError, setAckError] = useState<string | null>(null);
-  // Which of the two close buttons was pressed, so only that one shows the spinner.
   const [clicked, setClicked] = useState<"resolved" | "false_positive" | null>(null);
   const {
     state,

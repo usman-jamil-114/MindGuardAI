@@ -1,6 +1,4 @@
-// File 124 — app/admin/on-call/page.tsx
-// What it does: the on-call roster (/admin/on-call): who receives high-risk alerts on each campus. A campus with nobody
-// on call is flagged.
+// The on-call roster (/admin/on-call): who receives high-risk alerts on each campus.
 
 import { prisma } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +10,6 @@ import { requireRole } from "@/lib/auth/session";
 export const metadata = { title: "On-call roster" };
 export const dynamic = "force-dynamic";
 
-/** Who receives high-risk alerts on each campus. A campus with nobody on call is flagged. */
 export default async function OnCallPage() {
   await requireRole(["ADMIN"]);
   const campuses = await prisma.campus.findMany({

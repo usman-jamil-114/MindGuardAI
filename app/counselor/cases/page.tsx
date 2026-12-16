@@ -1,6 +1,4 @@
-// File 118 — app/counselor/cases/page.tsx
-// What it does: the Cases page (/counselor/cases): active cases of the counselor's campus, highest risk first, then the
-// longest waiting.
+// The Cases page (/counselor/cases): active cases of the counselor's campus, highest risk first, then the longest waiting.
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -11,7 +9,6 @@ import { activeCases, registration, requireCounselor } from "@/lib/counselor/que
 export const metadata = { title: "Cases" };
 export const dynamic = "force-dynamic";
 
-/** The list of active cases of the counselor's campus. */
 export default async function CasesPage() {
   const me = await requireCounselor();
   const cases = await activeCases(me.campusId);

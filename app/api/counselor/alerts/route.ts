@@ -1,12 +1,10 @@
-// File 95 — app/api/counselor/alerts/route.ts
-// What it does: the address the counselor's browser asks every few seconds for new case alerts (the live toast). Only an active counselor gets an answer.
+// The address the counselor's browser asks every few seconds for new case alerts (the live toast).
 
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/counselor/alerts?after=<iso> — new case alerts for the signed-in counselor (live toast). */
 export async function GET(req: Request) {
   const session = await auth.api.getSession({ headers: req.headers });
   if (!session) return Response.json({ alerts: [] }, { status: 401 });

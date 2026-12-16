@@ -1,5 +1,4 @@
-// File 49 — components/shell/staff-shell.tsx
-// What it does: the sidebar frame for counselor and admin pages (grouped links, count badges, user chip).
+// The sidebar frame for counselor and admin pages (grouped links, count badges, user chip).
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -29,10 +28,6 @@ function Count({ n, urgent }: { n?: number; urgent?: boolean }) {
   );
 }
 
-/**
- * Console for counselors and admins: grouped sidebar, wide work area. Below the large breakpoint the same
- * sidebar is a drawer from the right (close button, closes on a tap outside it).
- */
 export async function StaffShell({
   groups,
   user,

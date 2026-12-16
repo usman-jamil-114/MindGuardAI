@@ -1,5 +1,4 @@
-// File 57 — app/(auth)/register/page.tsx
-// What it does: the register page (/register).
+// The register page (/register).
 
 import Link from "next/link";
 import { getTranslations } from "@/lib/messages";

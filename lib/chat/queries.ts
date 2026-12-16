@@ -1,16 +1,12 @@
-// File 26 — lib/chat/queries.ts
-// What it does: the database reads for the chat screens: the student's conversation list, one conversation with its
-// decrypted messages (owner only), the helplines of a campus, the crisis banner state, the case state, and the check that
-// the student has given the consents chat needs.
+// The database reads for the chat screens: the student's conversation list, one conversation with its decrypted messages (owner only), the helplines of a campus, the crisis banner state, the case state, and the check that the student has given the consents chat needs.
 
 import "server-only";
 import { prisma } from "@/lib/db";
 import { REQUIRED_CONSENTS, type ConsentType } from "@/lib/auth/consents";
 import { currentConsents } from "@/lib/auth/account";
-import { isElevated, type RiskLevel } from "@/lib/ai/risk";
+import type { RiskLevel } from "@/lib/ai/risk";
 import { decrypt } from "./crypto";
 
-/** decrypt() that shows a placeholder instead of throwing, so one bad message cannot break a screen. */
 export function safeDecrypt(v: string): string {
   try {
     return decrypt(v);
@@ -19,7 +15,6 @@ export function safeDecrypt(v: string): string {
   }
 }
 
-/** The student's conversations, newest first, with decrypted titles. Deleted ones and empty ones are left out. */
 export async function listConversations(studentId: string) {
   const rows = await prisma.conversation.findMany({
     where: { studentId, deletedAt: null, messages: { some: { sender: { in: ["STUDENT", "ASSISTANT"] } } } },
@@ -34,7 +29,6 @@ export async function listConversations(studentId: string) {
   }));
 }
 
-/** A verified helpline as shown to students. */
 export interface Helpline {
   id: string;
   title: string;
@@ -42,7 +36,6 @@ export interface Helpline {
   body: string;
 }
 
-/** The helplines a student of this campus sees: the ones for all campuses plus the campus's own. The only source of numbers. */
 export async function helplinesFor(campusId: string | null): Promise<Helpline[]> {
   const rows = await prisma.knowledgeRecord.findMany({
     where: { type: "HELPLINE", active: true, phone: { not: null }, OR: [{ campusId: null }, ...(campusId ? [{ campusId }] : [])] },
@@ -52,25 +45,21 @@ export async function helplinesFor(campusId: string | null): Promise<Helpline[]>
   return rows.map((r) => ({ id: r.id, title: r.title, phone: r.phone!, body: r.body }));
 }
 
-/** Name of the cookie the banner's close button sets (it holds the time of the closing). */
 export const bannerDismissCookie = (userId: string) => `mg_cd_${userId}`;
 
 export type CaseState = "NONE" | "OPEN" | "ACKNOWLEDGED";
 
-/** The student's active case: none, open (waiting for a counselor) or acknowledged (a counselor took it). */
 export async function activeCaseState(studentId: string): Promise<CaseState> {
   const c = await prisma.case.findFirst({ where: { studentId, status: { in: ["OPEN", "ACKNOWLEDGED"] } }, select: { status: true } });
   return (c?.status as CaseState | undefined) ?? "NONE";
 }
 
-/** The counselor who took the student's case, so the student can contact them. */
 export interface CaseCounselor {
   name: string;
   email: string;
   phone: string | null;
 }
 
-/** The counselor of the student's acknowledged case, or null. */
 export async function activeCaseCounselor(studentId: string): Promise<CaseCounselor | null> {
   const c = await prisma.case.findFirst({
     where: { studentId, status: "ACKNOWLEDGED" },
@@ -80,7 +69,6 @@ export async function activeCaseCounselor(studentId: string): Promise<CaseCounse
   return u ? { name: u.name, email: u.email, phone: u.counselorProfile?.phone ?? null } : null;
 }
 
-/** One conversation with decrypted messages. Owner only (the owner check is inside the query). Deleted ones are not found. */
 export async function getConversation(studentId: string, id: string) {
   const c = await prisma.conversation.findFirst({
     where: { id, studentId, deletedAt: null },
@@ -118,11 +106,7 @@ export async function getConversation(studentId: string, id: string) {
   };
 }
 
-/** Chat needs all three required consents. Withdrawing one pauses the chat. */
 export async function hasChatConsent(userId: string): Promise<boolean> {
   const c: Partial<Record<ConsentType, boolean>> = await currentConsents(userId);
   return REQUIRED_CONSENTS.every((t) => c[t]);
 }
-
-/** Shows the crisis banner for MEDIUM or HIGH (kept here so screens and actions use one rule). */
-export const showsCrisisBanner = isElevated;

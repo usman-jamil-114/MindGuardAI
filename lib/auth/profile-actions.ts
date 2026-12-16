@@ -1,6 +1,4 @@
-// File 89 — lib/auth/profile-actions.ts
-// What it does: the server actions of the student's Account page: change the name, the phone number and the emergency
-// contact. Phone numbers are saved encrypted. A counselor sees them only while the student's case is active.
+// The server actions of the student's Account page: change the name, the phone number and the emergency contact.
 
 "use server";
 
@@ -9,7 +7,6 @@ import { prisma } from "@/lib/db";
 import { encrypt } from "@/lib/chat/crypto";
 import { requireRole } from "./session";
 
-/** The student's own name. MindGuard greets the student by its first word. */
 export async function saveName(value: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireRole(["STUDENT"]);
   const name = String(value ?? "").replace(/\s+/g, " ").trim();
@@ -20,7 +17,6 @@ export async function saveName(value: string): Promise<{ ok: boolean; error?: st
   return { ok: true };
 }
 
-/** The student's own phone number (saved encrypted); an empty value removes it. */
 export async function savePhone(value: string): Promise<{ ok: boolean; error?: string }> {
   const user = await requireRole(["STUDENT"]);
   const phone = String(value ?? "").replace(/[^\d+]/g, "");
@@ -30,7 +26,6 @@ export async function savePhone(value: string): Promise<{ ok: boolean; error?: s
   return { ok: true };
 }
 
-/** One emergency contact (name, relation, phone), saved encrypted. All fields empty removes it. */
 export async function saveEmergencyContact(input: { name: string; relation: string; phone: string }): Promise<{ ok: boolean; error?: string }> {
   const user = await requireRole(["STUDENT"]);
   const name = String(input?.name ?? "").trim().slice(0, 80);

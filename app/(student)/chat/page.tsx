@@ -1,5 +1,4 @@
-// File 69 — app/(student)/chat/page.tsx
-// What it does: the chat home (/chat): greeting and four starter buttons.
+// The chat home (/chat): greeting and four starter buttons.
 
 import Link from "next/link";
 import { getTranslations } from "@/lib/messages";
@@ -8,12 +7,10 @@ import { requireRole } from "@/lib/auth/session";
 
 export const metadata = { title: "Chat" };
 
-/** Chat home: start a conversation. Past conversations are listed only in the sidebar. */
 export default async function ChatHome() {
   const user = await requireRole(["STUDENT"]);
   const t = await getTranslations("chat");
   const tc = await getTranslations("common");
-  // Google names can come in capitals (DANISH): show "Danish".
   const word = user.name.trim().split(/\s+/)[0] ?? "";
   const first = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
   const starters = [t("starter1"), t("starter2"), t("starter3"), t("starter4")];
@@ -30,7 +27,6 @@ export default async function ChatHome() {
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {starters.map((s) => (
               <li key={s}>
-                {/* A starter opens a new conversation and sends this text as the first message. */}
                 <Link
                   href={`/chat/new?q=${encodeURIComponent(s)}`}
                   className="block w-full rounded-[var(--radius-panel)] border border-line bg-surface px-5 py-4 text-start text-body font-medium text-ink transition-colors hover:border-marigold/60 hover:bg-surface-2"

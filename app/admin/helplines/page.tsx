@@ -1,6 +1,4 @@
-// File 123 — app/admin/helplines/page.tsx
-// What it does: the helplines page (/admin/helplines): add, edit, hide and delete the numbers students see on the Help
-// page, or add an active counselor as a helpline with one click.
+// The helplines page (/admin/helplines): add, edit, hide and delete the numbers students see on the Help page, or add an active counselor as a helpline with one click.
 
 import { prisma } from "@/lib/db";
 import { ActionForm } from "@/components/admin/action-form";
@@ -15,7 +13,6 @@ import { requireRole } from "@/lib/auth/session";
 export const metadata = { title: "Helplines" };
 export const dynamic = "force-dynamic";
 
-/** The numbers students see on the Help page. The admin adds a new one, or turns an active counselor into one with a click. */
 export default async function HelplinesPage() {
   await requireRole(["ADMIN"]);
   const [helplines, campuses, counselors] = await Promise.all([
