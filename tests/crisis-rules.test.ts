@@ -1,4 +1,4 @@
-// Tests for the crisis safety rules: risk levels and the keyword safety net.
+// Tests for the crisis safety rules: risk levels and the keyword safety net..
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { maxRisk, raiseOnly } from "@/lib/ai/risk";
